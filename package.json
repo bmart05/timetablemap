@@ -12,7 +12,8 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.core.json",
     "download-feed": "tsx scripts/download-feed.ts",
     "make-fixture": "tsx scripts/make-fixture.ts",
-    "fetch-buildings": "tsx scripts/fetch-buildings.ts"
+    "fetch-buildings": "tsx scripts/fetch-buildings.ts",
+    "trace-floorplans": "tsx scripts/georef-trace.ts"
   },
   "dependencies": {
     "ical.js": "^2.2.1",

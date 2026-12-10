@@ -12,6 +12,7 @@
 import type { RoomRef } from '../model';
 import { findBuildingByAlias, findBuildingById } from '../data/buildings';
 import { findRoom } from '../data/rooms';
+import { FLOOR_PLAN_ROOMS } from '../data/floorPlanIndex';
 
 export interface LocationResult {
   rooms: RoomRef[];
@@ -31,6 +32,12 @@ export function parseLocation(location: string | undefined): LocationResult {
   return result;
 }
 
+/** Whether scripts/georef-trace.ts has traced this room's shape. */
+function hasFloorPlan(roomId: string, buildingId: string, level: number | undefined): boolean {
+  if (level === undefined) return false;
+  return FLOOR_PLAN_ROOMS[`${buildingId}/${level}`]?.includes(roomId) ?? false;
+}
+
 function toRoomRef(raw: string, warnings: string[]): RoomRef {
   const room = findRoom(raw);
   if (room) {
@@ -41,7 +48,7 @@ function toRoomRef(raw: string, warnings: string[]): RoomRef {
       ...(building ? { building } : {}),
       ...(room.floor ? { floor: room.floor } : {}),
       displayName: room.displayName,
-      hasFloorPlan: false,
+      hasFloorPlan: hasFloorPlan(room.id, room.buildingId, room.floor?.level),
     };
   }
 

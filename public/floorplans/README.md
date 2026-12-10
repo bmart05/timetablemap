@@ -41,10 +41,28 @@ coordinates as OpenStreetMap). Each feature is a `Polygon` (or
 }
 ```
 
+## How a plan is made
+
+Don't hand-edit the `.geojson` files: write a spec and generate them.
+
+1. Keep the floor-plan image outside the repo (e.g. `../TimetableMap-sources/`).
+2. Write `scripts/floorplan-specs/<buildingId>-<level>.json` (format:
+   `FloorPlanSpec` in `scripts/lib/floorplanSpec.ts`):
+   - `controlPoints`: at least 3 building corners, each with its pixel
+     position on the image and its `[lng, lat]` on the OpenStreetMap outline;
+   - `shapes`: the floor outline, the rooms (with `ref`) and landmarks
+     (corridors, stairs), each as the list of its corners in pixels.
+3. Run `npm run trace-floorplans`. It fits a least-squares affine transform
+   from pixels to the map (`scripts/lib/affine.ts`), prints the error at each
+   control point in metres (warning above 3 m), writes the `.geojson` here,
+   and regenerates `src/core/data/floorPlanIndex.ts` so those rooms get
+   `hasFloorPlan: true`.
+
 ## Source and licence rule
 
-Plans are traced by hand (for example in geojson.io or QGIS) on top of the
-OpenStreetMap building outline, using a floor plan image only as a guide.
+Plans are traced on top of the OpenStreetMap building outline, using a
+floor plan image only as a guide. The spec holds our own measurements
+(numbers read off the image), never the image itself.
 
 - **Never commit the source images** (university PDFs, photos of fire-exit
   plans, screenshots). They are not ours to publish. Keep them outside the

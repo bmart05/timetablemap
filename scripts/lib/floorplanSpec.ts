@@ -1,0 +1,104 @@
+// Floor-plan specs: our own measurements of a floor-plan image, turned into
+// the GeoJSON the map draws (format: public/floorplans/README.md).
+//
+// A spec lives in scripts/floorplan-specs/<buildingId>-<level>.json and holds
+// only numbers we read off the image ourselves: control points (pixel and
+// map position of a few building corners) and the pixel corners of each room.
+// The image itself is never committed (see the README's licence rule).
+import { fitAffine, type AffineFit, type ControlPoint, type Pixel } from './affine.ts';
+import { orient, type Ring } from './geometry.ts';
+
+export type ShapeKind = 'floor' | 'room' | 'corridor' | 'stairs';
+
+export interface SpecShape {
+  kind: ShapeKind;
+  /** For rooms: our room id from src/core/data/rooms.ts. */
+  ref?: string;
+  name?: string;
+  /** The shape's corners on the image, in order (no need to repeat the first). */
+  pixels: Pixel[];
+}
+
+export interface FloorPlanSpec {
+  buildingId: string;
+  /** The floor's level, as in FLOORS in src/core/data/rooms.ts. */
+  level: number;
+  /** Written into the GeoJSON, e.g. "Traced from the published ... floor plan (2024)". */
+  source: string;
+  /** Which image and page the pixels refer to, so the tracing can be checked. */
+  image: string;
+  controlPoints: ControlPoint[];
+  shapes: SpecShape[];
+}
+
+/** What we need to know about a room to check a spec. */
+export interface RoomInfo {
+  id: string;
+  buildingId: string;
+  level?: number;
+}
+
+const KINDS: readonly ShapeKind[] = ['floor', 'room', 'corridor', 'stairs'];
+
+/** Everything wrong with a spec, as readable messages (empty when it is fine). */
+export function validateSpec(spec: FloorPlanSpec, rooms: readonly RoomInfo[]): string[] {
+  const errors: string[] = [];
+  if (spec.controlPoints.length < 3) errors.push('needs at least 3 control points');
+  spec.shapes.forEach((shape, i) => {
+    const label = `shape ${i} (${shape.name ?? shape.ref ?? shape.kind})`;
+    if (!KINDS.includes(shape.kind)) errors.push(`${label}: unknown kind "${shape.kind}"`);
+    if (shape.pixels.length < 3) errors.push(`${label}: needs at least 3 corners`);
+    if (shape.kind === 'room' && shape.ref !== undefined) {
+      const room = rooms.find((r) => r.id === shape.ref);
+      if (!room) errors.push(`${label}: no room with id "${shape.ref}" in rooms.ts`);
+      else if (room.buildingId !== spec.buildingId) errors.push(`${label}: room is in ${room.buildingId}, not ${spec.buildingId}`);
+      else if (room.level !== spec.level) {
+        errors.push(`${label}: rooms.ts puts this room on level ${room.level ?? '(unknown)'}, the spec says ${spec.level}`);
+      }
+    }
+  });
+  if (!spec.shapes.some((s) => s.kind === 'floor')) errors.push('has no "floor" outline');
+  return errors;
+}
+
+export interface TracedPlan {
+  fit: AffineFit;
+  geojson: {
+    type: 'FeatureCollection';
+    source: string;
+    features: {
+      type: 'Feature';
+      properties: { kind: ShapeKind; ref?: string; name?: string };
+      geometry: { type: 'Polygon'; coordinates: Ring[] };
+    }[];
+  };
+  /** Room ids that have a shape on this floor. */
+  roomRefs: string[];
+}
+
+const round = (n: number): number => Math.round(n * 1e7) / 1e7; // ~1 cm
+
+/** Turn a spec's pixel shapes into map coordinates. */
+export function traceSpec(spec: FloorPlanSpec): TracedPlan {
+  const fit = fitAffine(spec.controlPoints);
+  // The floor outline first, so rooms are drawn on top of it.
+  const order = (kind: ShapeKind) => KINDS.indexOf(kind);
+  const shapes = [...spec.shapes].sort((a, b) => order(a.kind) - order(b.kind));
+  const features = shapes.map((shape) => {
+    const ring: Ring = shape.pixels.map((p) => fit.toLngLat(p)).map(([lng, lat]) => [round(lng), round(lat)]);
+    ring.push(ring[0]!);
+    return {
+      type: 'Feature' as const,
+      properties: {
+        kind: shape.kind,
+        ...(shape.ref !== undefined ? { ref: shape.ref } : {}),
+        ...(shape.name !== undefined ? { name: shape.name } : {}),
+      },
+      // Image y points down, so the transform flips rings over; orient()
+      // puts them back the way GeoJSON wants (outer rings anticlockwise).
+      geometry: { type: 'Polygon' as const, coordinates: [orient(ring, true)] },
+    };
+  });
+  const roomRefs = [...new Set(spec.shapes.flatMap((s) => (s.kind === 'room' && s.ref ? [s.ref] : [])))].sort();
+  return { fit, geojson: { type: 'FeatureCollection', source: spec.source, features }, roomRefs };
+}
