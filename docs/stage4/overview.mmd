@@ -1,0 +1,45 @@
+flowchart TB
+  subgraph Browser["Browser (phone)"]
+    direction TB
+    main["src/main.ts<br/>bootstrap"]
+    subgraph UI["src/ui  (NEW in stage 4)"]
+      store["state.ts<br/>AppState store"]
+      api["timetableApi.ts"]
+      cmap["map/CampusMap.ts"]
+      fp["map/floorPlans.ts"]
+      styles["map/buildingStyles.ts"]
+      comps["components/<br/>eventList · nextCard · floorBadge"]
+    end
+    subgraph CORE["src/core  (stages 2–3, no DOM / no Leaflet)"]
+      idx["index.ts (public API)"]
+      sched["schedule.ts (NEW)<br/>eventsOnDay · nextEvent · buildingsInUse"]
+      parse["ics/parse.ts"]
+      enrich["enrich/*"]
+      data["data/ buildings · rooms · modules"]
+      time["time.ts"]
+    end
+    static[("public/<br/>campus-buildings.geojson<br/>floorplans/&lt;building&gt;/&lt;level&gt;.geojson")]
+  end
+  subgraph Node["Node (dev server / later serverless)"]
+    devapi["server/devApi.ts<br/>GET /api/timetable"]
+    feed["server/feed.ts<br/>fetchFeed()"]
+    env[(".env<br/>TIMETABLE_ICS_URL")]
+  end
+  uni(["University timetable feed"])
+  osm(["OpenStreetMap tiles"])
+  scripts["scripts/fetch-buildings.ts (NEW)<br/>download-feed · make-fixture"]
+
+  main --> store & api & cmap & comps
+  api -->|fetch| devapi
+  devapi --> feed --> uni
+  env -.-> feed
+  api --> idx
+  comps --> store
+  cmap --> styles & fp
+  cmap -->|tiles| osm
+  cmap --> static
+  fp --> static
+  UI --> idx
+  idx --> sched & parse & enrich & time
+  enrich --> data
+  scripts -.->|writes| static

@@ -1,0 +1,84 @@
+classDiagram
+  direction TB
+  class AppState {
+    <<interface>>
+    +events: EnrichedEvent[]
+    +dayKey: string
+    +view: "campus" | "event"
+    +selectedEventId?: string
+    +now: Date
+    +error?: string
+  }
+  class Store["ui/state.ts"] {
+    -state: AppState
+    -listeners: Set~Listener~
+    +getState() AppState
+    +setState(patch) void
+    +subscribe(listener) unsubscribe
+    +selectEvent(uid) void
+    +backToCampus() void
+    +setDay(dayKey) void
+  }
+  class TimetableApi["ui/timetableApi.ts"] {
+    +loadEvents() Promise~EnrichedEvent[]~
+  }
+  class CampusMap["ui/map/CampusMap.ts"] {
+    -map: L.Map
+    -buildingLayer: L.GeoJSON
+    -floorLayer?: L.GeoJSON
+    -buildingsById: Map~string,L.Path~
+    -CAMPUS_BOUNDS: L.LatLngBounds
+    +constructor(container: HTMLElement)
+    +loadBuildings() Promise~void~
+    +setActiveBuildings(ids: Set~string~) void
+    +showCampus() void
+    +focusEvent(event: EnrichedEvent) Promise~void~
+    -showFloor(room: RoomRef) Promise~void~
+    -clearFloor() void
+  }
+  class BuildingStyles["ui/map/buildingStyles.ts"] {
+    +ACTIVE: PathOptions  (solid purple)
+    +INACTIVE: PathOptions  (solid grey)
+    +SELECTED: PathOptions
+    +FLOOR_OUTLINE / ROOM / ROOM_HIGHLIGHT
+    +styleForBuilding(id, activeIds, selectedId) PathOptions
+  }
+  class FloorPlans["ui/map/floorPlans.ts"] {
+    -cache: Map~string,FeatureCollection~
+    +floorPlanUrl(buildingId, level) string
+    +loadFloorPlan(buildingId, level) Promise~FeatureCollection | undefined~
+    +findRoomFeatures(plan, roomIds) Feature[]
+  }
+  class EventList["ui/components/eventList.ts"] {
+    +renderEventList(el, events, selectedId, onSelect) void
+  }
+  class NextCard["ui/components/nextCard.ts"] {
+    +renderNextCard(el, event, now, onSelect) void
+  }
+  class FloorBadge["ui/components/floorBadge.ts"] {
+    +renderFloorBadge(el, room?, onBack) void
+  }
+  class Main["src/main.ts"] {
+    +main() Promise~void~
+    -render(state) void
+  }
+  class Core["src/core (index.ts)"] {
+    +parseCalendar()
+    +enrichEvents()
+    +eventsOnDay() / nextEvent() / buildingsInUse()
+    +formatUkTime() / ukDayKey()
+  }
+  Store o-- AppState
+  Main --> Store : creates, subscribes
+  Main --> TimetableApi
+  Main --> CampusMap
+  Main --> EventList
+  Main --> NextCard
+  Main --> FloorBadge
+  TimetableApi --> Core
+  Main --> Core : schedule helpers
+  CampusMap --> BuildingStyles
+  CampusMap --> FloorPlans
+  EventList ..> Store : onSelect → selectEvent
+  NextCard ..> Store : onSelect → selectEvent
+  FloorBadge ..> Store : onBack → backToCampus
