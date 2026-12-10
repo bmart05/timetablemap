@@ -7,7 +7,7 @@
 //   const events = enrichEvents(parseCalendar(icsText));
 //   events[0].module?.name   // "Software Engineering 1"
 //   events[0].rooms[0].floor // { level: 0, label: "Ground floor" }
-export type { Building, EnrichedEvent, Floor, RawEvent, RoomRef, SessionType } from './model';
+export type { Building, EnrichedEvent, Floor, OsmRef, RawEvent, RoomRef, SessionType } from './model';
 export { parseCalendar } from './ics/parse';
 export { enrichEvent, enrichEvents } from './enrich/enrich';
 export {

@@ -28,12 +28,18 @@ const CAMPUS_CENTRE: L.LatLngExpression = [53.4665, -2.2335];
  */
 const CAMPUS_MARGIN = 0.15;
 
-/** The properties fetch-buildings.ts writes on each building. */
+/**
+ * The properties fetch-buildings.ts writes on each building. One feature is
+ * one building, even when OSM maps it as several parts (they are merged into
+ * a MultiPolygon), so it highlights, selects and shows its name as a whole.
+ */
 interface BuildingProperties {
-  osmType: 'way' | 'relation';
-  osmId: number;
+  /** Stable id for the building: our buildingId, else a slug of its name. */
+  groupId: string;
   name: string | null;
   buildingId: string | null;
+  /** The OSM objects it was made from, e.g. ["way/354359689", "way/354359690"]. */
+  osm: string[];
 }
 
 export class CampusMap {

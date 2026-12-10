@@ -12,16 +12,34 @@
 // Re-run it when buildings change in OSM. The data is © OpenStreetMap
 // contributors under the ODbL, so the file carries an attribution line.
 //
-// What is kept:
-// - ways and multipolygon relations tagged building=university, or
-//   building=* with an operator/owner mentioning "University of Manchester";
+// Which buildings are kept (the rules are in scripts/lib/campusBuildings.ts,
+// where they are tested):
 // - every OSM object listed in src/core/data/buildings.ts, even if it is
 //   outside the box or not tagged as a university building (e.g. exam venues);
-// - the EXTRAS below.
+// - the INCLUDE list below; never the EXCLUDE list;
+// - otherwise, buildings tagged building=university (or with a university
+//   operator/owner) that belong to the University of Manchester: not
+//   Manchester Metropolitan University (MMU) by their tags, not inside
+//   another university's campus area, and either operated by UoM or inside
+//   the UoM campus area. Both universities use building=university, and the
+//   campuses meet on Oxford Road, so the tag alone is not enough.
 // Bicycle shelters are tagged as university buildings too, but they are not
 // places you go to for a lecture, so they are left out.
+//
+// Then OSM objects that are really one building (University Place's block and
+// drum) are merged into one feature with one groupId, so the map treats them
+// as one building. The script prints every dropped building with its reason,
+// every kept building without a name, and possible splits to check by hand.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { BUILDINGS } from '../src/core/data/buildings.ts';
+import {
+  decideBuilding,
+  groupBuildings,
+  type CampusArea,
+  type Candidate,
+  type KeptBuilding,
+} from './lib/campusBuildings.ts';
+import { orient, pointInRing, type Geometry, type Ring } from './lib/geometry.ts';
 
 const OUTPUT = 'public/campus-buildings.geojson';
 const API = 'https://api.openstreetmap.org/api/0.6';
@@ -38,6 +56,28 @@ const BBOX = { south: 53.46, west: -2.242, north: 53.4725, east: -2.226 };
 const EXTRAS: { type: 'way' | 'relation'; id: number; name: string }[] = [
   { type: 'way', id: 79819877, name: 'Manchester Museum' },
 ];
+
+/**
+ * Hand-checked fixes for buildings the rules get wrong. Each entry says why.
+ * Keys are "way/<id>" or "relation/<id>".
+ */
+const INCLUDE = new Map<string, string>([
+  [
+    'relation/2519806',
+    'Denmark Building, Denmark Road: mapped from the University of Manchester campus map (source tag), ' +
+      'but it lies outside the OSM campus outline',
+  ],
+]);
+const EXCLUDE = new Map<string, string>([
+  ['way/79819312', 'Royal Northern College of Music (addr:housename): a separate institution, tagged building=university'],
+]);
+
+/**
+ * Parts to merge by hand that the automatic rules do not catch: key -> a
+ * part of the building it belongs to. Only add one after checking the
+ * university's own campus map.
+ */
+const MANUAL_MERGES = new Map<string, string>([]);
 
 // --- OSM API types (only the fields we use) ---
 type Tags = Record<string, string>;
@@ -94,8 +134,6 @@ function isUniversityBuilding(tags: Tags | undefined): boolean {
 }
 
 // --- Geometry ---
-type Position = [number, number]; // GeoJSON order: [longitude, latitude]
-type Ring = Position[];
 
 const round = (n: number): number => Math.round(n * 1e6) / 1e6;
 
@@ -133,38 +171,6 @@ function joinRings(pieces: number[][]): number[][] | undefined {
   return rings;
 }
 
-/** Twice the signed area: positive when the ring runs anticlockwise. */
-function signedArea(ring: Ring): number {
-  let sum = 0;
-  for (let i = 0; i < ring.length - 1; i++) {
-    const [x1, y1] = ring[i]!;
-    const [x2, y2] = ring[i + 1]!;
-    sum += x1 * y2 - x2 * y1;
-  }
-  return sum;
-}
-
-/** GeoJSON's rule: outer rings anticlockwise, holes clockwise. */
-function orient(ring: Ring, outer: boolean): Ring {
-  const anticlockwise = signedArea(ring) > 0;
-  return anticlockwise === outer ? ring : [...ring].reverse();
-}
-
-/** Is a point inside a ring? (Ray casting: count edge crossings.) */
-function pointInRing([x, y]: Position, ring: Ring): boolean {
-  let inside = false;
-  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-    const [xi, yi] = ring[i]!;
-    const [xj, yj] = ring[j]!;
-    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
-  }
-  return inside;
-}
-
-type Geometry =
-  | { type: 'Polygon'; coordinates: Ring[] }
-  | { type: 'MultiPolygon'; coordinates: Ring[][] };
-
 function wayGeometry(way: OsmWay): Geometry | undefined {
   const ring = wayCoordinates(way.nodes);
   if (!ring || ring.length < 4 || way.nodes[0] !== way.nodes[way.nodes.length - 1]) return undefined;
@@ -200,9 +206,12 @@ function relationGeometry(relation: OsmRelation): Geometry | undefined {
 console.log('Downloading the campus area from the OpenStreetMap API...');
 await downloadBox(BBOX);
 
+const keyOf = (ref: { type: string; id: number }) => `${ref.type}/${ref.id}`;
+const ourRefs = BUILDINGS.flatMap((b) => (b.osm ?? []).map((ref) => ({ ref, buildingId: b.id })));
+
 // Buildings from our table may lie outside the box (the exam venues), so
 // fetch each one with all its nodes ("/full").
-const wanted = [...BUILDINGS.flatMap((b) => (b.osm ? [b.osm] : [])), ...EXTRAS];
+const wanted = [...ourRefs.map((r) => r.ref), ...EXTRAS];
 for (const { type, id } of wanted) {
   const have = type === 'way' ? ways.has(id) : relations.has(id);
   if (!have) await download(`/${type}/${id}/full.json`);
@@ -214,10 +223,47 @@ for (const { type, id } of wanted) {
   }
 }
 
-const ourIdFor = new Map(
-  BUILDINGS.filter((b) => b.osm).map((b) => [`${b.osm!.type}/${b.osm!.id}`, b.id]),
-);
-const extraNameFor = new Map(EXTRAS.map((e) => [`${e.type}/${e.id}`, e.name]));
+// --- Campus areas (amenity=university) ---
+// A campus can be a closed way, a multipolygon relation, or a "site"
+// relation whose members are the campus parts (MMU maps it that way).
+// Their outlines usually reach outside our box, so each is fetched in full.
+const campusAreas: { name: string; operator: string; geometry: Geometry }[] = [];
+const campusKeys = new Set<string>(); // a site's member ways are also found on their own
+const addCampus = (key: string, area: { name: string; operator: string; geometry: Geometry }) => {
+  if (!campusKeys.has(key)) campusAreas.push(area);
+  campusKeys.add(key);
+};
+for (const relation of [...relations.values()].filter((r) => r.tags?.amenity === 'university')) {
+  await download(`/relation/${relation.id}/full.json`);
+  const name = relation.tags?.name ?? `relation/${relation.id}`;
+  const operator = relation.tags?.operator ?? name;
+  if (relation.tags?.type === 'multipolygon') {
+    const geometry = relationGeometry(relation);
+    if (geometry) addCampus(`relation/${relation.id}`, { name, operator, geometry });
+  } else if (relation.tags?.type === 'site') {
+    for (const member of relation.members.filter((m) => m.type === 'way')) {
+      const way = ways.get(member.ref);
+      const geometry = way && wayGeometry(way);
+      if (geometry) addCampus(`way/${way.id}`, { name: way.tags?.name ?? name, operator, geometry });
+    }
+  }
+}
+for (const way of [...ways.values()].filter((w) => w.tags?.amenity === 'university')) {
+  const geometry = wayGeometry(way);
+  if (geometry) {
+    addCampus(`way/${way.id}`, { name: way.tags?.name ?? `way/${way.id}`, operator: way.tags?.operator ?? '', geometry });
+  }
+}
+const isUoM = (area: { name: string; operator: string }) =>
+  /university of manchester/i.test(`${area.name} ${area.operator}`);
+const uomCampus = campusAreas.filter(isUoM).map((a) => a.geometry);
+const otherCampuses: CampusArea[] = campusAreas.filter((a) => !isUoM(a)).map(({ name, geometry }) => ({ name, geometry }));
+console.log(`Campus areas: ${campusAreas.map((a) => a.name).join('; ')}`);
+if (uomCampus.length === 0) throw new Error('No University of Manchester campus area found in OSM');
+
+// --- Choose the buildings ---
+const ourIdFor = new Map(ourRefs.map(({ ref, buildingId }) => [keyOf(ref), buildingId]));
+const extraNameFor = new Map(EXTRAS.map((e) => [keyOf(e), e.name]));
 const isWanted = (key: string) => ourIdFor.has(key) || extraNameFor.has(key);
 
 const keptRelations = [...relations.values()].filter(
@@ -235,28 +281,46 @@ const keptWays = [...ways.values()].filter(
     (isUniversityBuilding(w.tags) && !outlineOfKeptRelation.has(w.id)),
 );
 
-const features = [];
+const filterContext = {
+  ours: new Set([...ourIdFor.keys(), ...extraNameFor.keys()]),
+  include: INCLUDE,
+  exclude: EXCLUDE,
+  uomCampus,
+  otherCampuses,
+};
+const kept: KeptBuilding[] = [];
+const dropped: string[] = [];
 const skipped: string[] = [];
 for (const element of [...keptWays, ...keptRelations]) {
   const geometry = element.type === 'way' ? wayGeometry(element) : relationGeometry(element);
-  const key = `${element.type}/${element.id}`;
+  const key = keyOf(element);
   if (!geometry) {
     skipped.push(key);
     continue;
   }
-  features.push({
-    type: 'Feature',
-    properties: {
-      osmType: element.type,
-      osmId: element.id,
-      name: extraNameFor.get(key) ?? element.tags?.name ?? null,
-      buildingId: ourIdFor.get(key) ?? null,
-    },
-    geometry,
-  });
+  // Some outlines have no name but do have addr:housename (e.g. part of the
+  // Samuel Alexander Building, Waterloo Place), which is just as good here.
+  const name = extraNameFor.get(key) ?? element.tags?.name ?? element.tags?.['addr:housename'] ?? null;
+  const candidate: Candidate = { key, tags: element.tags ?? {}, geometry };
+  const decision = decideBuilding(candidate, filterContext);
+  if (!decision.keep) {
+    dropped.push(`${key} ${name ?? '(no name)'}: ${decision.reason}`);
+    continue;
+  }
+  kept.push({ key, name, buildingId: ourIdFor.get(key) ?? null, geometry });
 }
-// Stable order, so re-running the script gives a small, readable git diff.
-features.sort((a, b) => a.properties.osmType.localeCompare(b.properties.osmType) || a.properties.osmId - b.properties.osmId);
+
+const { groups, notes } = groupBuildings(kept, MANUAL_MERGES);
+const features = groups.map((group) => ({
+  type: 'Feature',
+  properties: {
+    groupId: group.groupId,
+    name: group.name,
+    buildingId: group.buildingId,
+    osm: group.parts,
+  },
+  geometry: group.geometry,
+}));
 
 const geojson = {
   type: 'FeatureCollection',
@@ -267,9 +331,16 @@ mkdirSync('public', { recursive: true });
 const text = `${JSON.stringify(geojson)}\n`;
 writeFileSync(OUTPUT, text);
 
-const matched = features.filter((f) => f.properties.buildingId).map((f) => f.properties.buildingId);
-console.log(`Saved ${features.length} buildings to ${OUTPUT} (${(text.length / 1024).toFixed(1)} KiB)`);
-console.log(`Matched ${matched.length}/${BUILDINGS.length} of our buildings: ${matched.join(', ')}`);
+// --- Report, so the result can be checked by a person ---
+console.log(`\nSaved ${features.length} buildings (from ${kept.length} OSM objects) to ${OUTPUT} (${(text.length / 1024).toFixed(1)} KiB)`);
+const matched = groups.flatMap((g) => (g.buildingId ? [g.buildingId] : []));
+console.log(`Matched ${matched.length}/${BUILDINGS.length} of our buildings`);
 const unmatched = BUILDINGS.filter((b) => !matched.includes(b.id)).map((b) => b.id);
 if (unmatched.length > 0) console.log(`NOT matched: ${unmatched.join(', ')}`);
-if (skipped.length > 0) console.log(`Skipped (incomplete outline in OSM): ${skipped.join(', ')}`);
+const merged = groups.filter((g) => g.parts.length > 1);
+if (merged.length > 0) console.log(`\nMerged:\n${merged.map((g) => `  ${g.groupId}: ${g.parts.join(' + ')}`).join('\n')}`);
+console.log(`\nDropped (${dropped.length}):\n${dropped.map((d) => `  ${d}`).join('\n')}`);
+const unnamed = groups.filter((g) => !g.name);
+if (unnamed.length > 0) console.log(`\nKept without a name:\n${unnamed.map((g) => `  ${g.parts.join(' + ')}`).join('\n')}`);
+if (notes.length > 0) console.log(`\nCheck by hand:\n${notes.map((n) => `  ${n}`).join('\n')}`);
+if (skipped.length > 0) console.log(`\nSkipped (incomplete outline in OSM): ${skipped.join(', ')}`);

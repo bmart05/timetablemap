@@ -21,7 +21,7 @@ export const BUILDINGS: Building[] = [
     aliases: ['Kilburn'],
     lat: 53.467335,
     lng: -2.234203,
-    osm: { type: 'way', id: 75361245 },
+    osm: [{ type: 'way', id: 75361245 }],
   },
   {
     id: 'it-building',
@@ -29,7 +29,7 @@ export const BUILDINGS: Building[] = [
     aliases: ['IT Building', 'Information Technology Building'],
     lat: 53.467915,
     lng: -2.233131,
-    osm: { type: 'way', id: 79819311 },
+    osm: [{ type: 'way', id: 79819311 }],
   },
   {
     id: 'nancy-rothwell',
@@ -37,7 +37,7 @@ export const BUILDINGS: Building[] = [
     aliases: ['Nancy Rothwell'],
     lat: 53.469297,
     lng: -2.233941,
-    osm: { type: 'way', id: 419460176 },
+    osm: [{ type: 'way', id: 419460176 }],
   },
   {
     id: 'engineering-b',
@@ -45,7 +45,7 @@ export const BUILDINGS: Building[] = [
     aliases: ['Engineering B'],
     lat: 53.470173,
     lng: -2.233929,
-    osm: { type: 'way', id: 419460177 },
+    osm: [{ type: 'way', id: 419460177 }],
   },
   {
     id: 'simon',
@@ -53,7 +53,7 @@ export const BUILDINGS: Building[] = [
     aliases: ['Simon'],
     lat: 53.4657,
     lng: -2.231734,
-    osm: { type: 'way', id: 79819295 },
+    osm: [{ type: 'way', id: 79819295 }],
   },
   {
     id: 'roscoe',
@@ -61,7 +61,7 @@ export const BUILDINGS: Building[] = [
     aliases: ['Roscoe'],
     lat: 53.466838,
     lng: -2.231565,
-    osm: { type: 'way', id: 79819293 },
+    osm: [{ type: 'way', id: 79819293 }],
   },
   {
     id: 'crawford-house',
@@ -69,7 +69,7 @@ export const BUILDINGS: Building[] = [
     aliases: ['Crawford House'],
     lat: 53.468305,
     lng: -2.234885,
-    osm: { type: 'relation', id: 5491708 },
+    osm: [{ type: 'relation', id: 5491708 }],
   },
   {
     id: 'university-place',
@@ -77,7 +77,10 @@ export const BUILDINGS: Building[] = [
     aliases: ['Uni Place', 'University Place'],
     lat: 53.466757,
     lng: -2.233696,
-    osm: { type: 'way', id: 354359689 },
+    osm: [
+      { type: 'way', id: 354359689 }, // the main block
+      { type: 'way', id: 354359690 }, // the round drum, mapped as its own way in OSM
+    ],
   },
   {
     id: 'stopford',
@@ -85,7 +88,7 @@ export const BUILDINGS: Building[] = [
     aliases: ['Stopford'],
     lat: 53.463834,
     lng: -2.230496,
-    osm: { type: 'relation', id: 1839023 },
+    osm: [{ type: 'relation', id: 1839023 }],
   },
   {
     id: 'manchester-academy',
@@ -93,7 +96,7 @@ export const BUILDINGS: Building[] = [
     aliases: ['Academy'],
     lat: 53.463661,
     lng: -2.231537,
-    osm: { type: 'way', id: 172821403 },
+    osm: [{ type: 'way', id: 172821403 }],
   },
   {
     id: 'sugden',
@@ -101,7 +104,7 @@ export const BUILDINGS: Building[] = [
     aliases: ['Sugden Sports Centre', 'Sugden'],
     lat: 53.471186,
     lng: -2.2359995,
-    osm: { type: 'way', id: 26508327 },
+    osm: [{ type: 'way', id: 26508327 }],
   },
 ];
 

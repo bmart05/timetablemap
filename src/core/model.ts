@@ -45,6 +45,12 @@ export type SessionType =
   | 'booking'
   | 'other';
 
+/** One OpenStreetMap object, e.g. { type: 'way', id: 75361245 }. */
+export interface OsmRef {
+  type: 'way' | 'relation';
+  id: number;
+}
+
 export interface Building {
   /** Our own stable id, e.g. "kilburn". */
   id: string;
@@ -54,8 +60,12 @@ export interface Building {
   aliases: string[];
   lat: number;
   lng: number;
-  /** The building's outline in OpenStreetMap, used for drawing it later. */
-  osm?: { type: 'way' | 'relation'; id: number };
+  /**
+   * The building's outline in OpenStreetMap. A list, because OSM sometimes
+   * maps one building as several parts (University Place is a block plus a
+   * round drum); fetch-buildings.ts merges the parts into one map shape.
+   */
+  osm?: OsmRef[];
 }
 
 export interface Floor {
