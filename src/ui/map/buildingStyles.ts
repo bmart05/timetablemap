@@ -24,11 +24,23 @@ export interface ShapeStyle {
   opacity: number;
   fillColor: string;
   fillOpacity: number;
+  /**
+   * How overlapping shapes are filled. A building merged from several OSM
+   * parts (University Place's block and drum) is one MultiPolygon whose parts
+   * overlap. Leaflet's default, 'evenodd', leaves overlaps *unfilled* (the
+   * drum showed as a hole). 'nonzero' fills them, and still leaves real
+   * holes (courtyards) empty, because GeoJSON draws holes the other way round.
+   */
+  fillRule?: 'nonzero' | 'evenodd';
 }
+
+/** Every building shape uses this, see fillRule above. */
+const BUILDING_FILL = { fillRule: 'nonzero' } as const;
 
 const UOM_PURPLE = '#660099';
 
 export const ACTIVE: ShapeStyle = {
+  ...BUILDING_FILL,
   color: '#4b0070',
   weight: 1,
   opacity: 1,
@@ -37,6 +49,7 @@ export const ACTIVE: ShapeStyle = {
 };
 
 export const INACTIVE: ShapeStyle = {
+  ...BUILDING_FILL,
   color: '#7d838a',
   weight: 1,
   opacity: 1,
@@ -45,6 +58,7 @@ export const INACTIVE: ShapeStyle = {
 };
 
 export const SELECTED: ShapeStyle = {
+  ...BUILDING_FILL,
   color: '#2e0047',
   weight: 3,
   opacity: 1,
