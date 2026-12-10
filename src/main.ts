@@ -7,6 +7,7 @@
 // else changes the screen.
 import './style.css';
 import { buildingsInUse, eventsOnDay, nextEvent, ukDayKey } from './core';
+import { changeGuard, sameMinute } from './ui/changes';
 import { renderDayHeader, renderEventList } from './ui/components/eventList';
 import { renderFloorBadge } from './ui/components/floorBadge';
 import { renderNextCard } from './ui/components/nextCard';
@@ -33,6 +34,9 @@ const map = new CampusMap(ui.map);
 const now = new Date();
 const store = createStore({ events: [], dayKey: ukDayKey(now), view: 'campus', now });
 
+// One guard per part of the screen: each is redrawn only when its inputs change.
+const changed = { next: changeGuard(), day: changeGuard(), list: changeGuard(), badge: changeGuard() };
+
 function render(state: AppState): void {
   const todayKey = ukDayKey(state.now);
   const dayEvents = eventsOnDay(state.events, state.dayKey);
@@ -42,14 +46,27 @@ function render(state: AppState): void {
   ui.banner.hidden = !state.error;
   ui.banner.textContent = state.error ?? '';
 
-  // The next card only makes sense for today.
+  // The next card only makes sense for today. It changes as time passes,
+  // so it also depends on the minute ("Next" turns into "Now").
   ui.next.hidden = state.dayKey !== todayKey;
   if (!ui.next.hidden) {
-    renderNextCard(ui.next, nextEvent(dayEvents, state.now), state.now, store.selectEvent);
+    const next = nextEvent(dayEvents, state.now);
+    if (changed.next([next, state.now.getTime() >= (next?.start.getTime() ?? Infinity)])) {
+      renderNextCard(ui.next, next, state.now, store.selectEvent);
+    }
   }
-  renderDayHeader(ui.day, state.dayKey, todayKey, store.setDay);
-  renderEventList(ui.list, dayEvents, selected?.uid, store.selectEvent);
-  renderFloorBadge(ui.badge, state.view === 'event' && selected ? selected.rooms : undefined, store.backToCampus);
+  if (changed.day([state.dayKey, todayKey])) {
+    renderDayHeader(ui.day, state.dayKey, todayKey, store.setDay);
+  }
+  // state.events is only replaced when the feed loads, so comparing it with
+  // === is enough to notice new events.
+  if (changed.list([state.events, state.dayKey, selected?.uid])) {
+    renderEventList(ui.list, dayEvents, selected?.uid, store.selectEvent);
+  }
+  const badgeRooms = state.view === 'event' && selected ? selected.rooms : undefined;
+  if (changed.badge([badgeRooms])) {
+    renderFloorBadge(ui.badge, badgeRooms, store.backToCampus);
+  }
 
   map.setActiveBuildings(buildingsInUse(dayEvents), selectedBuilding);
   if (state.view === 'event' && selected) map.focusEvent(selected);
@@ -67,8 +84,12 @@ async function start(): Promise<void> {
     events: events.status === 'fulfilled' ? events.value : [],
     ...(errors.length > 0 ? { error: errors.join(' · ') } : {}),
   });
-  // Keep "Next"/"Now" up to date. Every 30 s is plenty for a timetable.
-  setInterval(() => store.setState({ now: new Date() }), 30_000);
+  // Keep "Next"/"Now" up to date. Check every 15 s, but only update the
+  // state when the minute changes, so render() runs once a minute at most.
+  setInterval(() => {
+    const now = new Date();
+    if (!sameMinute(now, store.getState().now)) store.setState({ now });
+  }, 15_000);
 }
 
 void start();
