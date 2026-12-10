@@ -2,8 +2,14 @@
 //
 // The look follows Ben's sketch: buildings are solid blocks with no labels.
 // Buildings you have an event in today are University of Manchester purple,
-// all other university buildings are grey, and the one you tapped is a
-// brighter purple with a thicker outline.
+// all other university buildings are grey, and the one you tapped is amber.
+//
+// Why amber for the selected building: in the week and month views many
+// buildings are purple at once, and a lighter purple did not stand out from
+// them. Amber differs from purple in hue *and* in lightness (it is much
+// lighter), so it stands out for colour-blind users too, and it is far from
+// the grey of unused buildings. The thick dark outline keeps its edge clear
+// against the light grey base map.
 //
 // The style objects use the same option names as Leaflet's PathOptions
 // (color, weight, fillColor...), so CampusMap can pass them straight to
@@ -42,7 +48,7 @@ export const SELECTED: ShapeStyle = {
   color: '#2e0047',
   weight: 3,
   opacity: 1,
-  fillColor: '#8e2ad6',
+  fillColor: '#f5a300', // amber; keep in step with --amber in style.css
   fillOpacity: 1,
 };
 
