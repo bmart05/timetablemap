@@ -10,6 +10,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.core.json",
+    "download-feed": "tsx scripts/download-feed.ts",
     "make-fixture": "tsx scripts/make-fixture.ts"
   },
   "dependencies": {
