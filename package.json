@@ -15,9 +15,11 @@
     "fetch-buildings": "tsx scripts/fetch-buildings.ts"
   },
   "dependencies": {
-    "ical.js": "^2.2.1"
+    "ical.js": "^2.2.1",
+    "leaflet": "^1.9.4"
   },
   "devDependencies": {
+    "@types/leaflet": "^1.9.23",
     "@types/node": "^26.6.12",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
