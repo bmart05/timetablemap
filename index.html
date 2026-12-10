@@ -2,11 +2,23 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- viewport-fit=cover lets the map reach under a phone's notch; style.css
+         then keeps buttons clear of it with the safe-area insets. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#660099" />
     <title>TimetableMap</title>
   </head>
   <body>
-    <main id="app">Loading timetable…</main>
+    <div class="app">
+      <div id="map" class="map" aria-label="Campus map"></div>
+      <section class="sheet" aria-label="Your timetable">
+        <div id="banner" class="banner" role="alert" hidden></div>
+        <div id="badge" class="badge-slot" hidden></div>
+        <div id="next" class="next-slot"></div>
+        <header id="day" class="day-header"></header>
+        <ul id="list" class="event-list"></ul>
+      </section>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

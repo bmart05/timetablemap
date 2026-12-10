@@ -19,3 +19,13 @@ describe('src/core', () => {
     expect(imports.filter((i) => !allowed.test(i))).toEqual([]);
   });
 });
+
+describe('src/ui', () => {
+  // Leaflet stays behind one class, so the map library could be swapped.
+  it('only CampusMap.ts imports leaflet', () => {
+    const importers = filesIn('src')
+      .filter((file) => /from 'leaflet'|import 'leaflet/.test(readFileSync(file, 'utf8')))
+      .map((file) => file.replaceAll('\\', '/'));
+    expect(importers).toEqual(['src/ui/map/CampusMap.ts']);
+  });
+});
