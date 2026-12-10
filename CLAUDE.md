@@ -23,6 +23,10 @@ from the UI. It must not import anything from the UI, the DOM or Leaflet, so it
 can be reused elsewhere (for example in an MCP server running under Node).
 The UI depends on the core, never the other way round.
 
+Within the UI, only `src/ui/map/CampusMap.ts` imports Leaflet (checked by
+`tests/architecture.test.ts`), so the map library could be swapped without
+touching the rest of the app.
+
 ## Secret feed URL rule
 The real calendar feed URL contains a private token.
 - It lives only in `.env` (as `TIMETABLE_ICS_URL`), and `.env` is gitignored.
@@ -39,5 +43,11 @@ The real calendar feed URL contains a private token.
 2. Data model for an enriched event, plus lookup tables:
    module code → name, room code → building/floor/room, building → coordinates.
 3. Parser and enrichment layer, with tests based on real (anonymised) samples.
-4. Basic map view: today's events as pins, plus a "next lecture" card.
-5. Later: building outlines, walking routes between back-to-back lectures, PWA.
+4. Map screen: solid university building shapes from OpenStreetMap (buildings
+   with an event that day purple, the rest grey), the day's event list, and a
+   "next lecture" card. Tapping an event flies to its building and draws the
+   floor plan with the room highlighted; without a plan, a floor badge says
+   which floor and room to go to.
+   4b. Trace floor plans (format in `public/floorplans/README.md`).
+5. Later: walking routes between back-to-back lectures, PWA, and "connect my
+   timetable" with the university sign-in (design in progress).
