@@ -16,7 +16,10 @@
 // - ways and multipolygon relations tagged building=university, or
 //   building=* with an operator/owner mentioning "University of Manchester";
 // - every OSM object listed in src/core/data/buildings.ts, even if it is
-//   outside the box or not tagged as a university building (e.g. exam venues).
+//   outside the box or not tagged as a university building (e.g. exam venues);
+// - the EXTRAS below.
+// Bicycle shelters are tagged as university buildings too, but they are not
+// places you go to for a lecture, so they are left out.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { BUILDINGS } from '../src/core/data/buildings.ts';
 
@@ -26,6 +29,15 @@ const API = 'https://api.openstreetmap.org/api/0.6';
 const USER_AGENT = 'TimetableMap/0.1 (student project)';
 // The main campus: Sackville Street in the north to Whitworth Park in the south.
 const BBOX = { south: 53.46, west: -2.242, north: 53.4725, east: -2.226 };
+
+/**
+ * University buildings the tag filter misses or leaves unnamed, with the name
+ * to show. In OSM, "Manchester Museum" is only a point; the building it sits in
+ * (found by checking which outline contains that point) has no name.
+ */
+const EXTRAS: { type: 'way' | 'relation'; id: number; name: string }[] = [
+  { type: 'way', id: 79819877, name: 'Manchester Museum' },
+];
 
 // --- OSM API types (only the fields we use) ---
 type Tags = Record<string, string>;
@@ -76,6 +88,7 @@ async function downloadBox(box: typeof BBOX, depth = 0): Promise<void> {
 
 function isUniversityBuilding(tags: Tags | undefined): boolean {
   if (!tags?.building) return false;
+  if (tags.amenity === 'bicycle_parking' || tags.name === 'Bicycle Shelter') return false;
   if (tags.building === 'university') return true;
   return [tags.operator, tags.owner].some((value) => value?.includes('University of Manchester'));
 }
@@ -189,9 +202,8 @@ await downloadBox(BBOX);
 
 // Buildings from our table may lie outside the box (the exam venues), so
 // fetch each one with all its nodes ("/full").
-for (const building of BUILDINGS) {
-  if (!building.osm) continue;
-  const { type, id } = building.osm;
+const wanted = [...BUILDINGS.flatMap((b) => (b.osm ? [b.osm] : [])), ...EXTRAS];
+for (const { type, id } of wanted) {
   const have = type === 'way' ? ways.has(id) : relations.has(id);
   if (!have) await download(`/${type}/${id}/full.json`);
   // A relation inside the box can still have member ways outside it.
@@ -205,10 +217,12 @@ for (const building of BUILDINGS) {
 const ourIdFor = new Map(
   BUILDINGS.filter((b) => b.osm).map((b) => [`${b.osm!.type}/${b.osm!.id}`, b.id]),
 );
+const extraNameFor = new Map(EXTRAS.map((e) => [`${e.type}/${e.id}`, e.name]));
+const isWanted = (key: string) => ourIdFor.has(key) || extraNameFor.has(key);
 
 const keptRelations = [...relations.values()].filter(
   (r) =>
-    ourIdFor.has(`relation/${r.id}`) ||
+    isWanted(`relation/${r.id}`) ||
     (r.tags?.type === 'multipolygon' && isUniversityBuilding(r.tags)),
 );
 // A way that is the outline of a kept relation would be drawn twice: skip it.
@@ -217,7 +231,7 @@ const outlineOfKeptRelation = new Set(
 );
 const keptWays = [...ways.values()].filter(
   (w) =>
-    ourIdFor.has(`way/${w.id}`) ||
+    isWanted(`way/${w.id}`) ||
     (isUniversityBuilding(w.tags) && !outlineOfKeptRelation.has(w.id)),
 );
 
@@ -235,7 +249,7 @@ for (const element of [...keptWays, ...keptRelations]) {
     properties: {
       osmType: element.type,
       osmId: element.id,
-      name: element.tags?.name ?? null,
+      name: extraNameFor.get(key) ?? element.tags?.name ?? null,
       buildingId: ourIdFor.get(key) ?? null,
     },
     geometry,
