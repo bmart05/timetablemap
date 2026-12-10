@@ -12,8 +12,8 @@
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import type { Feature, FeatureCollection } from 'geojson';
-import { fitAffine, type AffineFit } from '../../scripts/lib/affine';
-import type { FloorPlanSpec } from '../../scripts/lib/floorplanSpec';
+import type { AffineFit } from '../../scripts/lib/affine';
+import { fitSpec, type FloorPlanSpec } from '../../scripts/lib/floorplanSpec';
 import { FLOOR_PLAN_ROOMS } from '../core/data/floorPlanIndex';
 import { floorPlanUrl } from '../ui/map/floorPlans';
 import './floorplanViewer.css';
@@ -173,7 +173,7 @@ async function show(): Promise<void> {
   // Control points and residuals.
   const spec = specs.find((s) => s.buildingId === buildingId && s.level === level);
   if (!spec) return;
-  const fit = fitAffine(spec.controlPoints);
+  const fit = fitSpec(spec);
   fit.residuals.forEach((residual, i) => {
     const point = spec.controlPoints[i]!;
     const marker = L.circleMarker([point.lngLat[1], point.lngLat[0]], {
@@ -181,11 +181,12 @@ async function show(): Promise<void> {
       color: '#fff',
       weight: 2,
       fillColor: residual.metres > 3 ? '#c62828' : '#1565c0',
-      fillOpacity: 1,
+      // Check points (not fitted) are drawn hollow.
+      fillOpacity: residual.checkOnly ? 0.25 : 1,
     }).addTo(group);
     marker.bindTooltip(`${i + 1}: ${residual.metres.toFixed(2)} m`, { permanent: true, direction: 'right' });
     const li = document.createElement('li');
-    li.textContent = `${residual.name}: ${residual.metres.toFixed(2)} m`;
+    li.textContent = `${residual.name}: ${residual.metres.toFixed(2)} m${residual.checkOnly ? ' (check point, not fitted)' : ''}`;
     ui.points.append(li);
   });
 

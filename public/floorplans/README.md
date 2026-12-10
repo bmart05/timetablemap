@@ -49,14 +49,27 @@ Don't hand-edit the `.geojson` files: write a spec and generate them.
 2. Write `scripts/floorplan-specs/<buildingId>-<level>.json` (format:
    `FloorPlanSpec` in `scripts/lib/floorplanSpec.ts`):
    - `controlPoints`: at least 3 building corners, each with its pixel
-     position on the image and its `[lng, lat]` on the OpenStreetMap outline;
+     position on the image and its `[lng, lat]` on the OpenStreetMap outline.
+     Use this building's own corners. Corners of neighbouring buildings are
+     worth adding with `"checkOnly": true`: they are reported but not
+     fitted, because plans often draw neighbours only roughly (Nancy
+     Rothwell's plan puts Engineering B 3-9 m off);
    - `shapes`: the floor outline, the rooms (with `ref`) and landmarks
      (corridors, stairs), each as the list of its corners in pixels.
-3. Run `npm run trace-floorplans`. It fits a least-squares affine transform
-   from pixels to the map (`scripts/lib/affine.ts`), prints the error at each
-   control point in metres (warning above 3 m), writes the `.geojson` here,
-   and regenerates `src/core/data/floorPlanIndex.ts` so those rooms get
-   `hasFloorPlan: true`.
+3. Run `npm run trace-floorplans`. It fits a least-squares transform from
+   pixels to the map (`scripts/lib/affine.ts`), prints the error at each
+   control point in metres (warning above 3 m), what the fit does to the
+   image (rotation, metres per pixel along each image axis, shear) and how
+   far the plan's axes are from the OSM outline's (should be ~0°), writes
+   the `.geojson` here, and regenerates `src/core/data/floorPlanIndex.ts` so
+   those rooms get `hasFloorPlan: true`.
+
+   The default model, `"aligned"`, only rotates, shifts and scales along the
+   image's own axes, so the plan stays square. A spec can set
+   `"model": "affine"` to also allow shear, but a real plan has none: shear
+   in a fit means it is bending the plan to absorb bad points.
+   `npm run trace-floorplans -- --compare` prints both side by side and
+   writes nothing.
 
 ### Reading the rooms off a coloured plan
 

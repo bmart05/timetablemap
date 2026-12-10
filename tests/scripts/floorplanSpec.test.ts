@@ -45,7 +45,7 @@ describe('validateSpec', () => {
 
   it('needs a floor outline and enough control points', () => {
     const errors = validateSpec(spec({ controlPoints: [], shapes: [spec().shapes[1]!] }), rooms);
-    expect(errors).toContain('needs at least 3 control points');
+    expect(errors).toContain('needs at least 3 control points that are not checkOnly');
     expect(errors).toContain('has no "floor" outline');
   });
 });
