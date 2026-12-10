@@ -21,6 +21,13 @@ import { findRoomFeatures, loadFloorPlan } from './floorPlans';
 /** The middle of the Oxford Road campus, used until the buildings load. */
 const CAMPUS_CENTRE: L.LatLngExpression = [53.4665, -2.2335];
 
+/**
+ * How far you may pan beyond the outermost campus building, as a fraction of
+ * the campus size (0.15 = 15% extra on each side). Enough to see the streets
+ * around the edge, not enough to wander off to the rest of the world.
+ */
+const CAMPUS_MARGIN = 0.15;
+
 /** The properties fetch-buildings.ts writes on each building. */
 interface BuildingProperties {
   osmType: 'way' | 'relation';
@@ -67,6 +74,10 @@ export class CampusMap {
     // as the OSM tile usage policy requires.
     this.map.attributionControl.setPrefix(false);
 
+    // Leaflet only notices window resizes. The map's box also changes when
+    // the sheet below it grows (e.g. the month grid), so watch the box itself.
+    new ResizeObserver(() => this.map.invalidateSize()).observe(container);
+
     this.buildingLayer = L.geoJSON(undefined, {
       style: () => styleForBuilding(null, this.activeIds),
       onEachFeature: (feature, layer) => this.addBuildingShape(feature.properties as BuildingProperties, layer),
@@ -79,6 +90,27 @@ export class CampusMap {
     if (!response.ok) throw new Error(`Could not load the campus buildings (${response.status})`);
     this.buildingLayer.addData((await response.json()) as FeatureCollection);
     this.restyle();
+    this.lockToCampus();
+  }
+
+  /**
+   * Keep the map on campus. Being able to zoom out to the whole world is
+   * pointless for a campus map and easy to do by accident with a pinch.
+   * - maxBounds + maxBoundsViscosity 1 make the edge a hard wall when panning.
+   * - minZoom is the zoom at which the whole (padded) campus just fits the
+   *   screen, so zooming out stops there. It is worked out from the screen
+   *   size, so a phone gets a lower minimum than a laptop.
+   */
+  private lockToCampus(): void {
+    const campus = this.buildingLayer.getBounds();
+    if (!campus.isValid()) return;
+    const limits = campus.pad(CAMPUS_MARGIN);
+    this.map.setMaxBounds(limits);
+    this.map.options.maxBoundsViscosity = 1;
+    const fitMinZoom = () => this.map.setMinZoom(this.map.getBoundsZoom(limits));
+    fitMinZoom();
+    // Rotating a phone or resizing a window changes what "fits" means.
+    this.map.on('resize', fitMinZoom);
   }
 
   private addBuildingShape(properties: BuildingProperties, layer: L.Layer): void {
