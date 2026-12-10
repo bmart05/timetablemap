@@ -16,6 +16,9 @@
     "isolatedModules": true,
     "verbatimModuleSyntax": true,
     "skipLibCheck": true,
+    // Lets Node-side files (vite.config.ts, server/) import "./feed.ts" with
+    // its extension, which Vite's native config loader requires.
+    "allowImportingTsExtensions": true,
     "noEmit": true
   },
   "include": ["src", "server", "scripts", "tests", "vite.config.ts"]

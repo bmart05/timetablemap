@@ -9,7 +9,7 @@
 //   MCP server, rather than the server doing it on the browser's behalf.
 // The .ics text contains your timetable (personal data) but not the token.
 import type { Plugin } from 'vite';
-import { FeedError, fetchFeed } from './feed';
+import { FeedError, fetchFeed } from './feed.ts';
 
 export function timetableApi(feedUrl: string | undefined): Plugin {
   return {

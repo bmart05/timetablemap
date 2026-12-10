@@ -5,7 +5,7 @@
 // code, and TIMETABLE_ICS_URL deliberately has no such prefix, so the secret
 // stays on the server and is handed only to the /api/timetable plugin.
 import { defineConfig, loadEnv } from 'vite';
-import { timetableApi } from './server/devApi';
+import { timetableApi } from './server/devApi.ts';
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
