@@ -1,0 +1,12 @@
+{
+  // Enforces the architecture rule from CLAUDE.md with the compiler:
+  // src/core is type-checked with only the plain ES2022 library, so any use
+  // of `document`, `window`, `fs`, `process` and so on is a type error.
+  // That keeps the core reusable in a browser, under Node, or in an MCP server.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2022"],
+    "types": []
+  },
+  "include": ["src/core"]
+}
