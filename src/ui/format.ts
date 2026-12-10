@@ -2,7 +2,7 @@
 //
 // Kept apart from the DOM code so it can be unit-tested, and so the next
 // card and the floor badge describe a place in exactly the same words.
-import { formatUkDate, type EnrichedEvent, type RoomRef } from '../core';
+import { formatUkDate, middayOf, shiftDay, type EnrichedEvent, type RoomRef } from '../core';
 
 export interface Place {
   /** Short building name, e.g. "Simon" or "IT Building". */
@@ -59,17 +59,9 @@ export function eventName(event: EnrichedEvent): string {
 
 // --- Day keys ("YYYY-MM-DD") ---
 
-/** Noon UTC on that day: safely inside the same UK day whatever the season. */
-function middayOf(dayKey: string): Date {
-  return new Date(`${dayKey}T12:00:00Z`);
-}
-
-/** Move a day key by whole days: shiftDay("2026-12-31", 1) -> "2027-01-01". */
-export function shiftDay(dayKey: string, days: number): string {
-  const date = middayOf(dayKey);
-  date.setUTCDate(date.getUTCDate() + days);
-  return date.toISOString().slice(0, 10);
-}
+// shiftDay lives in the core (time.ts) with the other calendar maths; it is
+// re-exported here because the UI used to import it from this file.
+export { shiftDay };
 
 /** "Today", "Tomorrow", "Yesterday" or a date such as "Mon 14 Dec". */
 export function dayLabel(dayKey: string, todayKey: string): string {

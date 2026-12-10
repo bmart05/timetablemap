@@ -25,6 +25,16 @@ export function eventsOnDay(events: EnrichedEvent[], dayKey: string): EnrichedEv
 }
 
 /**
+ * Events that start on any of the given UK days, sorted by start time.
+ * Used by the week and month views: pass ukWeekKeys(...) or the flattened
+ * ukMonthGrid(...).
+ */
+export function eventsInRange(events: EnrichedEvent[], dayKeys: readonly string[]): EnrichedEvent[] {
+  const days = new Set(dayKeys);
+  return byStart(events.filter((event) => days.has(ukDayKey(event.start))));
+}
+
+/**
  * The event to show on the "next" card: the earliest-starting event that has
  * not finished yet. An event in progress counts, because if you are late for
  * it, it is still the one you need to find.
