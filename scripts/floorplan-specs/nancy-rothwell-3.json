@@ -27,21 +27,25 @@
     },
     {
       "name": "Engineering B N corner",
+      "checkOnly": true,
       "pixel": [524, 338],
       "lngLat": [-2.233885, 53.470651]
     },
     {
       "name": "Engineering B E corner",
+      "checkOnly": true,
       "pixel": [1269, 338],
       "lngLat": [-2.233347, 53.470036]
     },
     {
       "name": "Engineering B S corner",
+      "checkOnly": true,
       "pixel": [1269, 725],
       "lngLat": [-2.233876, 53.469872]
     },
     {
       "name": "Engineering B W corner",
+      "checkOnly": true,
       "pixel": [524, 725],
       "lngLat": [-2.234413, 53.470488]
     }

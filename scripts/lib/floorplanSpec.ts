@@ -5,7 +5,7 @@
 // only numbers we read off the image ourselves: control points (pixel and
 // map position of a few building corners) and the pixel corners of each room.
 // The image itself is never committed (see the README's licence rule).
-import { fitAffine, type AffineFit, type ControlPoint, type Pixel } from './affine.ts';
+import { fit as fitPoints, type AffineFit, type ControlPoint, type FitModel, type Pixel } from './affine.ts';
 import { orient, type Ring } from './geometry.ts';
 
 /** A void is open space with no floor (an atrium or the upper part of a theatre). */
@@ -34,7 +34,17 @@ export interface FloorPlanSpec {
    * to lay the original over the map; nothing else reads it.
    */
   sourceImage?: string;
+  /**
+   * Control points: at least 3 that are not check-only. Prefer corners of
+   * this building's own outline; mark corners of neighbours `checkOnly`.
+   */
   controlPoints: ControlPoint[];
+  /**
+   * How pixels map to the ground (scripts/lib/affine.ts). Default "aligned":
+   * rotation, shift and one scale per image axis, no shear. "affine" also
+   * allows shear; use it only if the image really is skewed.
+   */
+  model?: FitModel;
   shapes: SpecShape[];
 }
 
@@ -50,7 +60,10 @@ const KINDS: readonly ShapeKind[] = ['floor', 'void', 'room', 'corridor', 'stair
 /** Everything wrong with a spec, as readable messages (empty when it is fine). */
 export function validateSpec(spec: FloorPlanSpec, rooms: readonly RoomInfo[]): string[] {
   const errors: string[] = [];
-  if (spec.controlPoints.length < 3) errors.push('needs at least 3 control points');
+  if (spec.controlPoints.filter((p) => !p.checkOnly).length < 3) errors.push('needs at least 3 control points that are not checkOnly');
+  if (spec.model !== undefined && spec.model !== 'aligned' && spec.model !== 'affine') {
+    errors.push(`unknown model "${String(spec.model)}" (use "aligned" or "affine")`);
+  }
   spec.shapes.forEach((shape, i) => {
     const label = `shape ${i} (${shape.name ?? shape.ref ?? shape.kind})`;
     if (!KINDS.includes(shape.kind)) errors.push(`${label}: unknown kind "${shape.kind}"`);
@@ -85,9 +98,14 @@ export interface TracedPlan {
 
 const round = (n: number): number => Math.round(n * 1e7) / 1e7; // ~1 cm
 
+/** Fit a spec's control points with its model (or `model`, to compare). */
+export function fitSpec(spec: FloorPlanSpec, model: FitModel = spec.model ?? 'aligned'): AffineFit {
+  return fitPoints(spec.controlPoints, model);
+}
+
 /** Turn a spec's pixel shapes into map coordinates. */
 export function traceSpec(spec: FloorPlanSpec): TracedPlan {
-  const fit = fitAffine(spec.controlPoints);
+  const fit = fitSpec(spec);
   // Drawing order: floor outline, voids, then corridors and stairs, then rooms on top.
   const DRAW_ORDER: readonly ShapeKind[] = ['floor', 'void', 'corridor', 'stairs', 'room'];
   const order = (kind: ShapeKind) => DRAW_ORDER.indexOf(kind);
