@@ -89,7 +89,7 @@ export interface EnrichedEvent {
   /** Missing only for events that are not about a module, e.g. a room booking. */
   module?: { code: string; name?: string };
   sessionType: SessionType;
-  /** Human label, e.g. "Lecture (stream 1)" or "Lab (stream 2)". */
+  /** Human label, e.g. "Lecture 1", "Lecture 1A" or "Lab 2 · drop-in". */
   sessionLabel: string;
   /** Free-text title some events carry, e.g. "Welcome to Department". */
   title?: string;
