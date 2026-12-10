@@ -3,4 +3,7 @@
 // Which rooms have a traced shape, per floor plan ("<buildingId>/<level>").
 // The enrichment uses it to set RoomRef.hasFloorPlan.
 export const FLOOR_PLAN_ROOMS: Readonly<Record<string, readonly string[]>> = {
+  'nancy-rothwell/1': ['nancy-rothwell-theatre-a', 'nancy-rothwell-theatre-b'],
+  'nancy-rothwell/2': ['nancy-rothwell-2A.012', 'nancy-rothwell-2A.013', 'nancy-rothwell-2A.014'],
+  'nancy-rothwell/3': ['nancy-rothwell-3A.082'],
 };

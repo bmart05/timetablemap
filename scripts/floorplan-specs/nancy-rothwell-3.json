@@ -1,0 +1,142 @@
+{
+  "buildingId": "nancy-rothwell",
+  "level": 3,
+  "source": "Traced from the published Nancy Rothwell Building floor plan (2024)",
+  "image": "Nancy Rothwell Building floorplan 2024 v1.pdf (indico.stfc.ac.uk), page 4 rendered at 144 dpi (2041x1701 px)",
+  "controlPoints": [
+    {
+      "name": "N corner (Upper Brook St / Grosvenor St end)",
+      "pixel": [
+        165,
+        838
+      ],
+      "lngLat": [
+        -2.234921,
+        53.470806
+      ]
+    },
+    {
+      "name": "E corner (Upper Brook St / Booth St East end)",
+      "pixel": [
+        1970,
+        838
+      ],
+      "lngLat": [
+        -2.233545,
+        53.469264
+      ]
+    },
+    {
+      "name": "S corner (Oxford Rd side, Booth St East end)",
+      "pixel": [
+        1970,
+        1262
+      ],
+      "lngLat": [
+        -2.234115,
+        53.469084
+      ]
+    },
+    {
+      "name": "W corner (Oxford Rd side, Grosvenor St end)",
+      "pixel": [
+        165,
+        1262
+      ],
+      "lngLat": [
+        -2.235493,
+        53.470625
+      ]
+    }
+  ],
+  "shapes": [
+    {
+      "kind": "floor",
+      "pixels": [
+        [
+          165,
+          838
+        ],
+        [
+          1970,
+          838
+        ],
+        [
+          1970,
+          1262
+        ],
+        [
+          165,
+          1262
+        ]
+      ]
+    },
+    {
+      "kind": "corridor",
+      "name": "Corridor",
+      "pixels": [
+        [
+          303,
+          930
+        ],
+        [
+          1862,
+          930
+        ],
+        [
+          1862,
+          948
+        ],
+        [
+          303,
+          948
+        ]
+      ]
+    },
+    {
+      "kind": "corridor",
+      "name": "Corridor",
+      "pixels": [
+        [
+          303,
+          1155
+        ],
+        [
+          1862,
+          1155
+        ],
+        [
+          1862,
+          1178
+        ],
+        [
+          303,
+          1178
+        ]
+      ]
+    },
+    {
+      "kind": "room",
+      "ref": "nancy-rothwell-3A.082",
+      "name": "3A.082",
+      "pixels": [
+        [
+          1561,
+          1219
+        ],
+        [
+          1609,
+          1219
+        ],
+        [
+          1609,
+          1254
+        ],
+        [
+          1561,
+          1254
+        ]
+      ]
+    }
+  ]
+}

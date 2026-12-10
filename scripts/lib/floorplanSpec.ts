@@ -81,8 +81,9 @@ const round = (n: number): number => Math.round(n * 1e7) / 1e7; // ~1 cm
 /** Turn a spec's pixel shapes into map coordinates. */
 export function traceSpec(spec: FloorPlanSpec): TracedPlan {
   const fit = fitAffine(spec.controlPoints);
-  // The floor outline first, so rooms are drawn on top of it.
-  const order = (kind: ShapeKind) => KINDS.indexOf(kind);
+  // Drawing order: floor outline, then corridors and stairs, then rooms on top.
+  const DRAW_ORDER: readonly ShapeKind[] = ['floor', 'corridor', 'stairs', 'room'];
+  const order = (kind: ShapeKind) => DRAW_ORDER.indexOf(kind);
   const shapes = [...spec.shapes].sort((a, b) => order(a.kind) - order(b.kind));
   const features = shapes.map((shape) => {
     const ring: Ring = shape.pixels.map((p) => fit.toLngLat(p)).map(([lng, lat]) => [round(lng), round(lat)]);

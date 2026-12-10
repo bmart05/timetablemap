@@ -1,0 +1,255 @@
+{
+  "buildingId": "nancy-rothwell",
+  "level": 1,
+  "source": "Traced from the published Nancy Rothwell Building floor plan (2024)",
+  "image": "Nancy Rothwell Building floorplan 2024 v1.pdf (indico.stfc.ac.uk), page 2 rendered at 144 dpi (2041x1701 px)",
+  "controlPoints": [
+    {
+      "name": "N corner (Upper Brook St / Grosvenor St end)",
+      "pixel": [
+        294,
+        808
+      ],
+      "lngLat": [
+        -2.234921,
+        53.470806
+      ]
+    },
+    {
+      "name": "E corner (Upper Brook St / Booth St East end)",
+      "pixel": [
+        1960,
+        808
+      ],
+      "lngLat": [
+        -2.233545,
+        53.469264
+      ]
+    },
+    {
+      "name": "S corner (Oxford Rd side, Booth St East end) [extended: this floor is set back here]",
+      "pixel": [
+        1960,
+        1200
+      ],
+      "lngLat": [
+        -2.234115,
+        53.469084
+      ]
+    },
+    {
+      "name": "W corner (Oxford Rd side, Grosvenor St end)",
+      "pixel": [
+        294,
+        1200
+      ],
+      "lngLat": [
+        -2.235493,
+        53.470625
+      ]
+    }
+  ],
+  "shapes": [
+    {
+      "kind": "floor",
+      "pixels": [
+        [
+          294,
+          808
+        ],
+        [
+          1960,
+          808
+        ],
+        [
+          1960,
+          1153
+        ],
+        [
+          1578,
+          1153
+        ],
+        [
+          1578,
+          1200
+        ],
+        [
+          294,
+          1200
+        ]
+      ]
+    },
+    {
+      "kind": "corridor",
+      "name": "Main corridor",
+      "pixels": [
+        [
+          345,
+          865
+        ],
+        [
+          1670,
+          865
+        ],
+        [
+          1670,
+          888
+        ],
+        [
+          1958,
+          888
+        ],
+        [
+          1958,
+          918
+        ],
+        [
+          1580,
+          918
+        ],
+        [
+          1580,
+          900
+        ],
+        [
+          345,
+          900
+        ]
+      ]
+    },
+    {
+      "kind": "corridor",
+      "name": "Passage between the theatres",
+      "pixels": [
+        [
+          1745,
+          921
+        ],
+        [
+          1794,
+          921
+        ],
+        [
+          1794,
+          1152
+        ],
+        [
+          1745,
+          1152
+        ]
+      ]
+    },
+    {
+      "kind": "stairs",
+      "name": "Stairs",
+      "pixels": [
+        [
+          598,
+          903
+        ],
+        [
+          678,
+          903
+        ],
+        [
+          678,
+          960
+        ],
+        [
+          598,
+          960
+        ]
+      ]
+    },
+    {
+      "kind": "stairs",
+      "name": "Stairs",
+      "pixels": [
+        [
+          990,
+          903
+        ],
+        [
+          1068,
+          903
+        ],
+        [
+          1068,
+          960
+        ],
+        [
+          990,
+          960
+        ]
+      ]
+    },
+    {
+      "kind": "stairs",
+      "name": "Stairs",
+      "pixels": [
+        [
+          1405,
+          948
+        ],
+        [
+          1520,
+          948
+        ],
+        [
+          1520,
+          1035
+        ],
+        [
+          1405,
+          1035
+        ]
+      ]
+    },
+    {
+      "kind": "room",
+      "ref": "nancy-rothwell-theatre-a",
+      "name": "Lecture Theatre A (2A.040)",
+      "pixels": [
+        [
+          1580,
+          921
+        ],
+        [
+          1745,
+          921
+        ],
+        [
+          1745,
+          1152
+        ],
+        [
+          1580,
+          1152
+        ]
+      ]
+    },
+    {
+      "kind": "room",
+      "ref": "nancy-rothwell-theatre-b",
+      "name": "Lecture Theatre B (2A.041)",
+      "pixels": [
+        [
+          1794,
+          921
+        ],
+        [
+          1958,
+          921
+        ],
+        [
+          1958,
+          1152
+        ],
+        [
+          1794,
+          1152
+        ]
+      ]
+    }
+  ]
+}
