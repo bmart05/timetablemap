@@ -22,10 +22,17 @@ describe('src/core', () => {
 
 describe('src/ui', () => {
   // Leaflet stays behind one class, so the map library could be swapped.
-  it('only CampusMap.ts imports leaflet', () => {
+  // The dev-only tools in src/dev/ (the floor-plan viewer) may use it too.
+  it('only CampusMap.ts and src/dev/ import leaflet', () => {
     const importers = filesIn('src')
       .filter((file) => /from 'leaflet'|import 'leaflet/.test(readFileSync(file, 'utf8')))
-      .map((file) => file.replaceAll('\\', '/'));
+      .map((file) => file.replaceAll('\\', '/'))
+      .filter((file) => !file.startsWith('src/dev/'));
     expect(importers).toEqual(['src/ui/map/CampusMap.ts']);
+  });
+
+  it('the app does not import the dev tools', () => {
+    const appFiles = filesIn('src').filter((file) => !file.replaceAll('\\', '/').startsWith('src/dev/'));
+    for (const file of appFiles) expect(readFileSync(file, 'utf8'), file).not.toMatch(/from '[^']*\/dev\//);
   });
 });

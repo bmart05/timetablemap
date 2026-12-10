@@ -24,6 +24,8 @@ export interface ShapeStyle {
   opacity: number;
   fillColor: string;
   fillOpacity: number;
+  /** Dash pattern for the outline, e.g. '3 3'; solid when absent. */
+  dashArray?: string;
   /**
    * How overlapping shapes are filled. A building merged from several OSM
    * parts (University Place's block and drum) is one MultiPolygon whose parts
@@ -66,6 +68,18 @@ export const SELECTED: ShapeStyle = {
   fillOpacity: 1,
 };
 
+/**
+ * The selected building while its floor plan is shown. The plan rarely covers
+ * the OSM outline exactly (a floor set back from the facade, or a schematic
+ * plan a few metres off), and amber peeking out round the edges looked like a
+ * second highlighted room. So the room is the only amber thing on screen.
+ */
+export const SELECTED_UNDER_PLAN: ShapeStyle = {
+  ...SELECTED,
+  fillColor: '#f4eefa', // the floor's own fill
+  fillOpacity: 0.95,
+};
+
 /** The outline of one floor, drawn on top of the selected building. */
 export const FLOOR_OUTLINE: ShapeStyle = {
   color: '#2e0047',
@@ -73,6 +87,16 @@ export const FLOOR_OUTLINE: ShapeStyle = {
   opacity: 1,
   fillColor: '#f4eefa',
   fillOpacity: 0.95,
+};
+
+/** Open space with no floor (an atrium): mostly see-through. */
+export const VOID: ShapeStyle = {
+  color: '#8a7f99',
+  weight: 1,
+  opacity: 1,
+  dashArray: '3 3',
+  fillColor: '#d8d2e0',
+  fillOpacity: 0.4,
 };
 
 /** Every room on that floor. */
@@ -99,13 +123,15 @@ export const ROOM_HIGHLIGHT: ShapeStyle = {
  *   building we have no timetable entry for.
  * @param activeIds buildings with an event on the day shown.
  * @param selectedId the building of the event the user tapped, if any.
+ * @param planShown whether a floor plan is drawn over the selected building.
  */
 export function styleForBuilding(
   buildingId: string | null,
   activeIds: ReadonlySet<string>,
   selectedId?: string,
+  planShown = false,
 ): ShapeStyle {
   if (buildingId === null) return INACTIVE;
-  if (buildingId === selectedId) return SELECTED;
+  if (buildingId === selectedId) return planShown ? SELECTED_UNDER_PLAN : SELECTED;
   return activeIds.has(buildingId) ? ACTIVE : INACTIVE;
 }

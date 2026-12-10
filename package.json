@@ -13,7 +13,8 @@
     "download-feed": "tsx scripts/download-feed.ts",
     "make-fixture": "tsx scripts/make-fixture.ts",
     "fetch-buildings": "tsx scripts/fetch-buildings.ts",
-    "trace-floorplans": "tsx scripts/georef-trace.ts"
+    "trace-floorplans": "tsx scripts/georef-trace.ts",
+    "floorplans": "vite --open /floorplans.html"
   },
   "dependencies": {
     "ical.js": "^2.2.1",

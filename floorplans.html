@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>Floor-plan viewer (dev)</title>
+  </head>
+  <!-- Dev-only tool: `npm run floorplans`. Not part of `vite build`. -->
+  <body>
+    <div class="viewer">
+      <aside class="viewer__panel">
+        <h1>Floor-plan viewer <small>dev</small></h1>
+        <label>Building <select id="building"></select></label>
+        <label>Floor <select id="level"></select></label>
+        <fieldset>
+          <legend>Source plan overlay</legend>
+          <label><input type="checkbox" id="overlay" /> Show the original plan</label>
+          <label>Opacity <input type="range" id="opacity" min="0" max="1" step="0.05" value="0.5" /></label>
+          <p id="overlay-note" class="note"></p>
+        </fieldset>
+        <label><input type="checkbox" id="labels" checked /> Room labels</label>
+        <h2>Control points</h2>
+        <ol id="points"></ol>
+        <h2>Rooms</h2>
+        <ul id="rooms"></ul>
+        <p class="note">Amber outline: room linked to the timetable. Dashed: OpenStreetMap outline.</p>
+      </aside>
+      <div id="map" class="viewer__map"></div>
+    </div>
+    <script type="module" src="/src/dev/floorplanViewer.ts"></script>
+  </body>
+</html>

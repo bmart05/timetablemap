@@ -8,7 +8,8 @@
 import { fitAffine, type AffineFit, type ControlPoint, type Pixel } from './affine.ts';
 import { orient, type Ring } from './geometry.ts';
 
-export type ShapeKind = 'floor' | 'room' | 'corridor' | 'stairs';
+/** A void is open space with no floor (an atrium or the upper part of a theatre). */
+export type ShapeKind = 'floor' | 'void' | 'room' | 'corridor' | 'stairs';
 
 export interface SpecShape {
   kind: ShapeKind;
@@ -27,6 +28,12 @@ export interface FloorPlanSpec {
   source: string;
   /** Which image and page the pixels refer to, so the tracing can be checked. */
   image: string;
+  /**
+   * Optional: that image's path inside FLOORPLAN_SOURCES_DIR (outside the
+   * repo), e.g. "nancy-rothwell/page4.png". The dev floor-plan viewer uses it
+   * to lay the original over the map; nothing else reads it.
+   */
+  sourceImage?: string;
   controlPoints: ControlPoint[];
   shapes: SpecShape[];
 }
@@ -38,7 +45,7 @@ export interface RoomInfo {
   level?: number;
 }
 
-const KINDS: readonly ShapeKind[] = ['floor', 'room', 'corridor', 'stairs'];
+const KINDS: readonly ShapeKind[] = ['floor', 'void', 'room', 'corridor', 'stairs'];
 
 /** Everything wrong with a spec, as readable messages (empty when it is fine). */
 export function validateSpec(spec: FloorPlanSpec, rooms: readonly RoomInfo[]): string[] {
@@ -81,8 +88,8 @@ const round = (n: number): number => Math.round(n * 1e7) / 1e7; // ~1 cm
 /** Turn a spec's pixel shapes into map coordinates. */
 export function traceSpec(spec: FloorPlanSpec): TracedPlan {
   const fit = fitAffine(spec.controlPoints);
-  // Drawing order: floor outline, then corridors and stairs, then rooms on top.
-  const DRAW_ORDER: readonly ShapeKind[] = ['floor', 'corridor', 'stairs', 'room'];
+  // Drawing order: floor outline, voids, then corridors and stairs, then rooms on top.
+  const DRAW_ORDER: readonly ShapeKind[] = ['floor', 'void', 'corridor', 'stairs', 'room'];
   const order = (kind: ShapeKind) => DRAW_ORDER.indexOf(kind);
   const shapes = [...spec.shapes].sort((a, b) => order(a.kind) - order(b.kind));
   const features = shapes.map((shape) => {

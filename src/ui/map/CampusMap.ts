@@ -15,7 +15,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import type { FeatureCollection } from 'geojson';
 import { BUILDINGS, type EnrichedEvent, type RoomRef } from '../../core';
-import { FLOOR_OUTLINE, ROOM, ROOM_HIGHLIGHT, styleForBuilding, type ShapeStyle } from './buildingStyles';
+import { FLOOR_OUTLINE, ROOM, ROOM_HIGHLIGHT, VOID, styleForBuilding, type ShapeStyle } from './buildingStyles';
 import { findRoomFeatures, loadFloorPlan } from './floorPlans';
 
 /** The middle of the Oxford Road campus, used until the buildings load. */
@@ -51,6 +51,8 @@ export class CampusMap {
   /** Every shape, with its building id (null for buildings not in our table). */
   private readonly allShapes: { path: L.Path; buildingId: string | null }[] = [];
   private activeIds: ReadonlySet<string> = new Set();
+  /** The building of the event the user tapped, kept so clearFloor can restore its style. */
+  private selectedId?: string;
   /**
    * What the camera is showing now ("campus:<ids>" or "event:<uid>"). The app
    * re-renders every minute; this stops the map flying around each time.
@@ -144,11 +146,14 @@ export class CampusMap {
   }
 
   private restyle(selectedId?: string): void {
+    this.selectedId = selectedId;
     for (const { path, buildingId } of this.allShapes) {
-      path.setStyle(styleForBuilding(buildingId, this.activeIds, selectedId));
+      path.setStyle(styleForBuilding(buildingId, this.activeIds, selectedId, this.floorLayer !== undefined));
     }
     // Draw the selected building on top, so its thick outline is not hidden.
     if (selectedId) this.buildingsById.get(selectedId)?.forEach((path) => path.bringToFront());
+    // ...but under its floor plan, if one is shown.
+    this.floorLayer?.bringToFront();
   }
 
   /** Zoom out to show the day's buildings (or the whole campus). */
@@ -205,19 +210,24 @@ export class CampusMap {
     this.floorLayer = L.geoJSON(plan, {
       style: (feature): ShapeStyle => {
         if (feature && highlighted.has(feature)) return ROOM_HIGHLIGHT;
-        return feature?.properties?.kind === 'floor' ? FLOOR_OUTLINE : ROOM;
+        const kind: unknown = feature?.properties?.kind;
+        if (kind === 'floor') return FLOOR_OUTLINE;
+        return kind === 'void' ? VOID : ROOM;
       },
       onEachFeature: (feature, layer) => {
         const name: unknown = feature.properties?.name;
         if (typeof name === 'string') layer.bindTooltip(name);
       },
     }).addTo(this.map);
+    this.restyle(this.selectedId); // the building goes pale under its plan
   }
 
   private clearFloor(): void {
     this.floorRequest++; // cancels any floor plan still downloading
-    this.floorLayer?.remove();
+    if (!this.floorLayer) return;
+    this.floorLayer.remove();
     this.floorLayer = undefined;
+    this.restyle(this.selectedId); // the building turns amber again
   }
 }
 

@@ -24,7 +24,7 @@ coordinates as OpenStreetMap). Each feature is a `Polygon` (or
 
 | property | meaning |
 |----------|---------|
-| `kind`   | `"floor"` (the outline of the whole floor), `"room"`, `"corridor"` or `"stairs"` |
+| `kind`   | `"floor"` (the outline of the whole floor), `"void"` (open space with no floor, like an atrium), `"room"`, `"corridor"` or `"stairs"` |
 | `ref`    | for rooms: our room id, exactly as `id` in `src/core/data/rooms.ts` (e.g. `kilburn-lf31`). This is how your event's room is found and highlighted. |
 | `name`   | optional, a human name such as `"Tootill 0"` |
 
@@ -57,6 +57,56 @@ Don't hand-edit the `.geojson` files: write a spec and generate them.
    control point in metres (warning above 3 m), writes the `.geojson` here,
    and regenerates `src/core/data/floorPlanIndex.ts` so those rooms get
    `hasFloorPlan: true`.
+
+### Reading the rooms off a coloured plan
+
+Don't trace rooms by eye: the first Nancy Rothwell trace did, and it was
+wrong. If the plan colours its rooms (most wayfinding plans do),
+`scripts/tools/plan_regions.py` finds them for you. It needs Python 3 with
+`numpy`, `opencv-python` and `Pillow`, plus `pdftotext` (poppler-utils).
+
+```bash
+pdftoppm -r 144 -png -f 4 -l 4 plan.pdf ../TimetableMap-sources/<building>/page
+python3 scripts/tools/plan_regions.py page-4.png plan.pdf 4 \
+  --box x1,y1,x2,y2 --dpi 144 --ref 3A.082=nancy-rothwell-3A.082 > shapes.json
+```
+
+How it works:
+
+1. Each palette colour (`PALETTE` in the script) becomes a mask. Red notes
+   drawn on the plan are painted out first.
+2. Morphological opening and closing (3×3) split rooms that touch through an
+   anti-aliased line and rejoin rooms that their own number split apart.
+3. Each connected region becomes a shape, and a region that fills at least
+   80% of its bounding box becomes that box. It drops wall fragments (under
+   15% of their box), small icons, and icons sitting on a linked room.
+4. Room numbers come from the PDF's text layer (`pdftotext -bbox`), not OCR,
+   so `2A.013` is exactly `2A.013`.
+
+Use its `shapes` in the spec, but measure the floor outline and control
+points yourself, then check the result in the viewer with the overlay on.
+Expect to fix a few shapes by hand.
+
+## Checking a plan: the floor-plan viewer
+
+`npm run floorplans` starts the dev server and opens `/floorplans.html`
+(or open it on a dev server that is already running). Pick a building and
+floor to see:
+
+- every traced shape, coloured by kind and labelled; rooms linked to the
+  timetable are outlined in amber;
+- the OpenStreetMap outline of the building, dashed;
+- the control points as numbered dots with their residual in metres (red
+  above 3 m);
+- with "Show the original plan", the source image warped onto the map with
+  the same transform. At about 50% opacity, any shape that does not sit on
+  the drawing underneath is easy to spot.
+
+The image comes from `FLOORPLAN_SOURCES_DIR` (default `../TimetableMap-sources`),
+named by the spec's `sourceImage`, and is served only by the dev server at
+`/__sources/...` (see `server/sources.ts`, which refuses paths outside that
+folder). It is never copied into `public/`. A link such as
+`/floorplans.html?plan=nancy-rothwell/3&overlay=1` opens a plan directly.
 
 ## Source and licence rule
 

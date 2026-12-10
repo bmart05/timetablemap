@@ -25,7 +25,9 @@ The UI depends on the core, never the other way round.
 
 Within the UI, only `src/ui/map/CampusMap.ts` imports Leaflet (checked by
 `tests/architecture.test.ts`), so the map library could be swapped without
-touching the rest of the app.
+touching the rest of the app. The one exception is `src/dev/`, dev-only
+tools such as the floor-plan viewer (`npm run floorplans`), which the app
+never imports and the production build does not include.
 
 ## Secret feed URL rule
 The real calendar feed URL contains a private token.

@@ -1,7 +1,7 @@
 // Pure map helpers: building colours and floor-plan loading.
 import type { FeatureCollection } from 'geojson';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ACTIVE, INACTIVE, SELECTED, styleForBuilding } from '../../src/ui/map/buildingStyles';
+import { ACTIVE, INACTIVE, SELECTED, SELECTED_UNDER_PLAN, styleForBuilding } from '../../src/ui/map/buildingStyles';
 import {
   clearFloorPlanCache,
   findRoomFeatures,
@@ -24,6 +24,12 @@ describe('styleForBuilding', () => {
   it('marks the selected building', () => {
     expect(styleForBuilding('simon', active, 'simon')).toBe(SELECTED);
     expect(styleForBuilding('kilburn', active, 'simon')).toBe(ACTIVE);
+  });
+
+  it('keeps amber for the room, not the building, while a floor plan is shown', () => {
+    expect(styleForBuilding('simon', active, 'simon', true)).toBe(SELECTED_UNDER_PLAN);
+    expect(SELECTED_UNDER_PLAN.fillColor).not.toBe(SELECTED.fillColor);
+    expect(styleForBuilding('kilburn', active, 'simon', true)).toBe(ACTIVE);
   });
 });
 
