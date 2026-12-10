@@ -10,5 +10,6 @@
 export type { Building, EnrichedEvent, Floor, RawEvent, RoomRef, SessionType } from './model';
 export { parseCalendar } from './ics/parse';
 export { enrichEvent, enrichEvents } from './enrich/enrich';
-export { formatUkDate, formatUkTime } from './time';
+export { formatUkDate, formatUkTime, ukDayKey } from './time';
+export { buildingsInUse, eventsOnDay, nextEvent } from './schedule';
 export { BUILDINGS } from './data/buildings';

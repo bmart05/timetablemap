@@ -29,3 +29,22 @@ export function formatUkTime(date: Date): string {
 export function formatUkDate(date: Date): string {
   return ukDate.format(date);
 }
+
+// en-CA happens to format dates as YYYY-MM-DD, which is exactly the key we
+// want. Using the UK zone here (not the device's) means "today" is the UK day
+// even on a phone or server set to another time zone.
+const ukDay = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Europe/London',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+
+/**
+ * The UK calendar day an instant falls on, as "YYYY-MM-DD".
+ * 2026-09-30T23:30:00Z -> "2026-10-01" (00:30 BST); 2026-12-10T23:30:00Z -> "2026-12-10" (GMT).
+ * Plain strings compare and sort correctly, so they make simple day keys.
+ */
+export function ukDayKey(date: Date): string {
+  return ukDay.format(date);
+}

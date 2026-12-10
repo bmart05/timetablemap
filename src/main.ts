@@ -2,7 +2,7 @@
 // It fetches the calendar through the dev server's /api/timetable proxy, runs
 // it through the core parser and enricher, and lists today's events as text.
 // The browser never sees the feed URL: only the server knows it.
-import { enrichEvents, formatUkTime, parseCalendar } from './core';
+import { enrichEvents, eventsOnDay, formatUkTime, parseCalendar, ukDayKey } from './core';
 
 async function main(): Promise<void> {
   const app = document.querySelector<HTMLElement>('#app');
@@ -15,8 +15,7 @@ async function main(): Promise<void> {
   }
 
   const events = enrichEvents(parseCalendar(await response.text()));
-  const today = new Date().toDateString();
-  const todays = events.filter((e) => e.start.toDateString() === today);
+  const todays = eventsOnDay(events, ukDayKey(new Date()));
 
   app.innerHTML = '';
   const heading = document.createElement('h1');
