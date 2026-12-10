@@ -1,0 +1,17 @@
+# Secrets: the real feed URL lives only here
+.env
+.env.*
+!.env.example
+
+# Raw calendar downloads contain personal data
+data/raw/
+
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+
+# Editor / OS
+.DS_Store
+.vscode/
+.idea/
