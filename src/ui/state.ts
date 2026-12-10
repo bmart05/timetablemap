@@ -9,12 +9,19 @@
 //
 // The store knows nothing about the DOM or Leaflet, so it can be unit-tested.
 import type { EnrichedEvent } from '../core';
+import type { Range } from './range';
 
 export interface AppState {
   /** Every event in the feed (not just today's). */
   events: EnrichedEvent[];
-  /** The UK day being shown, "YYYY-MM-DD" (see ukDayKey). */
+  /**
+   * The UK day being shown, "YYYY-MM-DD" (see ukDayKey). In the week and
+   * month views it is any day inside the week or month shown, and it is the
+   * day you come back to when you switch to the day view.
+   */
   dayKey: string;
+  /** Show one day, a whole week (Monday to Sunday) or a month grid. */
+  range: Range;
   /** 'campus': the whole campus; 'event': zoomed in on one event's building. */
   view: 'campus' | 'event';
   /** uid of the event the user tapped, when view is 'event'. */
@@ -35,8 +42,14 @@ export interface Store {
   subscribe(listener: Listener): () => void;
   selectEvent(uid: string): void;
   backToCampus(): void;
-  /** Show another day; this also goes back to the campus view. */
+  /** Show another day (or week, or month); this also goes back to the campus view. */
   setDay(dayKey: string): void;
+  /** Switch between the day, week and month views. */
+  setRange(range: Range): void;
+  /** Open one day in the day view (tapping a day in the week or month view). */
+  openDay(dayKey: string): void;
+  /** Show an event on another day: switch to that day and select it. */
+  showEventOn(dayKey: string, uid: string): void;
 }
 
 export function createStore(initial: AppState): Store {
@@ -60,5 +73,8 @@ export function createStore(initial: AppState): Store {
     selectEvent: (uid) => setState({ view: 'event', selectedEventId: uid }),
     backToCampus: () => setState({ view: 'campus', selectedEventId: undefined }),
     setDay: (dayKey) => setState({ dayKey, view: 'campus', selectedEventId: undefined }),
+    setRange: (range) => setState({ range, view: 'campus', selectedEventId: undefined }),
+    openDay: (dayKey) => setState({ dayKey, range: 'day', view: 'campus', selectedEventId: undefined }),
+    showEventOn: (dayKey, uid) => setState({ dayKey, range: 'day', view: 'event', selectedEventId: uid }),
   };
 }

@@ -9,14 +9,15 @@
     <title>TimetableMap</title>
   </head>
   <body>
-    <div class="app">
+    <div id="app" class="app" data-range="day">
       <div id="map" class="map" aria-label="Campus map"></div>
       <section class="sheet" aria-label="Your timetable">
         <div id="banner" class="banner" role="alert" hidden></div>
         <div id="badge" class="badge-slot" hidden></div>
         <div id="next" class="next-slot"></div>
+        <div id="range" class="range-tabs" role="group" aria-label="Show a day, week or month"></div>
         <header id="day" class="day-header"></header>
-        <ul id="list" class="event-list"></ul>
+        <div id="list" class="timetable"></div>
       </section>
     </div>
     <script type="module" src="/src/main.ts"></script>

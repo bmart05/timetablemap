@@ -11,6 +11,7 @@
   --line: #e4e0ea;
   --sheet: #ffffff;
   --tap: 48px; /* minimum tap target size */
+  --amber: #f5a300; /* the selected building, see buildingStyles.ts */
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color: var(--ink);
 }
@@ -21,9 +22,14 @@ html, body { margin: 0; height: 100%; }
 
 .app {
   display: grid;
-  grid-template-rows: 60dvh 1fr;
+  /* The map gets a bit under half the screen, so the timetable below has
+     room for several rows before it has to scroll. */
+  grid-template-rows: 45dvh 1fr;
   height: 100dvh;
 }
+
+/* A month grid needs about six rows of day cells, so the map shrinks. */
+.app[data-range='month'] { grid-template-rows: 30dvh 1fr; }
 
 .map { min-height: 0; background: #e9e9e9; }
 
@@ -74,7 +80,36 @@ button { font: inherit; color: inherit; }
 
 .next-card { background: var(--purple); color: #fff; }
 
-.next-card--empty { background: #f1eef5; color: var(--muted); cursor: default; font-weight: 500; }
+.next-card--done { background: #f1eef5; color: var(--ink); font-weight: 500; }
+
+.next-card:disabled { color: var(--muted); cursor: default; }
+
+/* [Day | Week | Month]: a segmented control. */
+.range-tabs {
+  display: flex;
+  gap: 2px;
+  margin: 6px 0 2px;
+  padding: 2px;
+  background: #f1eef5;
+  border-radius: 10px;
+}
+
+.range-tab {
+  flex: 1;
+  min-height: 40px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.range-tab[aria-pressed='true'] {
+  background: #fff;
+  color: var(--purple);
+  font-weight: 700;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.15);
+}
 
 .day-header {
   display: flex;
@@ -95,12 +130,18 @@ button { font: inherit; color: inherit; }
   cursor: pointer;
 }
 
+/* The timetable (list or month grid) takes the rest of the sheet and
+   scrolls on its own; the card, tabs and header above it stay put. */
+.timetable {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
 .event-list {
   list-style: none;
   margin: 0;
   padding: 0;
-  overflow-y: auto; /* the list scrolls; the map and card stay put */
-  flex: 1;
 }
 
 .event-list__empty { padding: 16px 4px; color: var(--muted); }
@@ -111,15 +152,94 @@ button { font: inherit; color: inherit; }
   column-gap: 12px;
   width: 100%;
   min-height: var(--tap);
-  padding: 10px 4px;
+  padding: 10px 4px 10px 10px;
   border: 0;
   border-bottom: 1px solid var(--line);
+  /* The module's colour (set per row from moduleColours.ts) as a bar on the left. */
+  border-left: 4px solid var(--module, transparent);
   background: none;
   text-align: left;
   cursor: pointer;
 }
 
-.event-row[aria-current='true'] { background: #f3eafa; box-shadow: inset 4px 0 0 var(--purple); }
+.event-row[aria-current='true'] { background: #fff4dc; box-shadow: inset 0 0 0 2px var(--amber); }
+
+.event-row--compact { padding-top: 6px; padding-bottom: 6px; min-height: 44px; }
+
+.event-row--compact .event-row__time { grid-row: span 2; }
+
+/* Week view: a header per day, tappable to open that day. */
+.week-day__button {
+  display: block;
+  width: 100%;
+  min-height: 40px;
+  padding: 12px 4px 4px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  text-align: left;
+  font-weight: 700;
+  color: var(--purple-dark);
+  cursor: pointer;
+}
+
+.week-day__button--today { color: var(--purple); }
+
+/* Month view: a calendar grid. */
+.month-grid {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.month-grid th {
+  padding: 6px 0 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.month-grid td { padding: 1px; }
+
+.month-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 52px;
+  padding: 6px 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  cursor: pointer;
+}
+
+.month-day:hover { background: #f6f2fa; }
+
+.month-day__number { font-variant-numeric: tabular-nums; }
+
+.month-day--outside { color: #b3aeb9; }
+
+.month-day--today { box-shadow: inset 0 0 0 2px var(--purple); font-weight: 700; }
+
+.month-day__dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 3px;
+  min-height: 8px;
+}
+
+.month-day__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--module);
+}
+
+.month-day__more { font-size: 0.65rem; line-height: 1; color: var(--muted); }
 
 .event-row__time { grid-row: span 2; font-variant-numeric: tabular-nums; color: var(--muted); }
 
@@ -129,7 +249,8 @@ button { font: inherit; color: inherit; }
 
 /* Wide screens: timetable on the left, map on the right. */
 @media (min-width: 900px) {
-  .app {
+  .app,
+  .app[data-range='month'] {
     grid-template-rows: 100dvh;
     grid-template-columns: 380px 1fr;
   }

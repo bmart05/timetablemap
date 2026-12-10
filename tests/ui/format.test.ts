@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { BUILDINGS, type RoomRef } from '../../src/core';
 import { floorBadgeText } from '../../src/ui/components/floorBadge';
-import { nextCardText } from '../../src/ui/components/nextCard';
+import { laterWhen, nextCardText } from '../../src/ui/components/nextCard';
 import { dayLabel, placeOf, shiftDay, whereText } from '../../src/ui/format';
 
 function room(buildingId: string | undefined, displayName: string, floor?: string): RoomRef {
@@ -83,17 +83,46 @@ describe('component text', () => {
   };
 
   it('says Next before the event and Now while it is on', () => {
-    expect(nextCardText(event, new Date('2026-12-15T09:00:00Z'))).toBe(
+    expect(nextCardText({ today: event, hadEventsToday: true, now: new Date('2026-12-15T09:00:00Z') })).toBe(
       'Next: 10:00 · Software Engineering 1 · Simon · Ground floor · Theatre B',
     );
-    expect(nextCardText(event, new Date('2026-12-15T10:30:00Z'))).toMatch(/^Now: 10:00/);
+    expect(nextCardText({ today: event, hadEventsToday: true, now: new Date('2026-12-15T10:30:00Z') })).toMatch(
+      /^Now: 10:00/,
+    );
   });
 
-  it('says when nothing is left', () => {
-    expect(nextCardText(undefined, new Date())).toBe('Nothing else today');
+  it('points to the next event after today once today is over', () => {
+    // Thu 10 Dec 2026, evening; the event is on Tue 15 Dec.
+    const now = new Date('2026-12-10T20:00:00Z');
+    expect(nextCardText({ later: event, hadEventsToday: true, now })).toBe(
+      'Done for today · next: Tue 10:00 Software Engineering 1',
+    );
+    expect(nextCardText({ later: event, hadEventsToday: false, now })).toBe(
+      'Nothing today · next: Tue 10:00 Software Engineering 1',
+    );
+  });
+
+  it('says when nothing is left at all', () => {
+    expect(nextCardText({ hadEventsToday: true, now: new Date() })).toBe('Done for today');
   });
 
   it('puts a back arrow on the floor badge', () => {
     expect(floorBadgeText(event.rooms)).toBe('← Simon · Ground floor · Theatre B');
   });
+});
+
+describe('laterWhen', () => {
+  const now = new Date('2026-12-10T20:00:00Z'); // Thu 10 Dec
+
+  it('uses Tomorrow, then the weekday, then the date', () => {
+    expect(laterWhen(new Date('2026-12-11T09:00:00Z'), now)).toBe('Tomorrow 09:00');
+    expect(laterWhen(new Date('2026-12-16T09:00:00Z'), now)).toBe('Wed 09:00');
+    expect(laterWhen(new Date('2026-12-17T09:00:00Z'), now)).toMatch(/^Thu 17 Dec 09:00$/);
+  });
+
+  it('uses the UK day, including after the clocks change', () => {
+    // 23:30 UTC on 30 Sep is 00:30 BST on Thu 1 Oct: tomorrow, seen from 30 Sep.
+    expect(laterWhen(new Date('2026-09-30T23:30:00Z'), new Date('2026-09-30T12:00:00Z'))).toBe('Tomorrow 00:30');
+  });
+
 });
