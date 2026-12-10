@@ -1,0 +1,411 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+METHOD:PUBLISH
+PRODID://Web Resource Booking//
+X-PUBLISHED-TTL:PT1M
+X-WR-CALDESC:Timetable
+X-WR-CALNAME:Timetable
+BEGIN:VTIMEZONE
+TZID:GMT Standard Time
+BEGIN:STANDARD
+DTSTART:20251002T020000
+RRULE:FREQ=YEARLY;BYDAY=-1SU;BYHOUR=2;BYMINUTE=0;BYMONTH=10
+TZNAME:GMT Standard Time
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0000
+END:STANDARD
+BEGIN:DAYLIGHT
+DTSTART:20250301T010000
+RRULE:FREQ=YEARLY;BYDAY=-1SU;BYHOUR=1;BYMINUTE=0;BYMONTH=3
+TZNAME:GMT Daylight Time
+TZOFFSETFROM:+0000
+TZOFFSETTO:+0100
+END:DAYLIGHT
+END:VTIMEZONE
+BEGIN:VEVENT
+DESCRIPTION:Event type: LECTURE\nDescription: Software Engineering 1\nLocat
+ ion: Simon_TH B\nDate: Tuesday\, 29 September 2026\nPOS Description: [prog
+ rammes]	\nUnit Code: COMP23311	\nWeeks: 2-6\, 8-13	\nMap link: [Google Map
+ s](https://www.google.com/maps/search/?api=1&query=53.4657\,-2.231734&quer
+ y_place_id=ChIJG8UN7I2xe0gR-MvtC8UUPeU)	\nDirections: Simon Theatre B is l
+ ocated on the ground floor of the Simon building.	\nStaff Member: Staff A\
+ , Staff B\, Staff C\, Staff D	\n\n
+DTEND:20260929T100000Z
+DTSTAMP:20261210T184610Z
+DTSTART:20260929T090000Z
+LAST-MODIFIED:20261112T173745
+LOCATION:Simon_TH B
+SEQUENCE:0
+SUMMARY:COMP23311/LECTURE1/
+UID:74400d91-41ac-43fd-9716-9b59f354a330:639262692000000000
+END:VEVENT
+BEGIN:VEVENT
+DESCRIPTION:Event type: LECTURE\nDescription: Fundamentals of Computer Engi
+ neering\nLocation: Simon_TH B\nDate: Tuesday\, 30 September 2025\nPOS Desc
+ ription: [programmes]	\nUnit Code: COMP12111	\nWeeks: 2-6	\nMap link: [Goo
+ gle Maps](https://www.google.com/maps/search/?api=1&query=53.4657\,-2.2317
+ 34&query_place_id=ChIJG8UN7I2xe0gR-MvtC8UUPeU)	\nDirections: Simon Theatre
+  B is located on the ground floor of the Simon building.	\nStaff Member: S
+ taff A	\n\n
+DTEND:20250930T090000Z
+DTSTAMP:20261210T184610Z
+DTSTART:20250930T080000Z
+LAST-MODIFIED:20260613T114247
+LOCATION:Simon_TH B
+SEQUENCE:0
+SUMMARY:COMP12111/LECTURE1A/
+UID:d9abd7ad-5bfb-4a8f-92e9-8f2ad8a2b099:638948160000000000
+END:VEVENT
+BEGIN:VEVENT
+DESCRIPTION:Event type: LABORATORY\nDescription: Microcontrollers\nLocation
+ : Kilburn_Tootill (0 + 1)\nDate: Monday\, 01 February 2027\nPOS Descriptio
+ n: [programmes]	\nUnit Code: COMP22712	\nWeeks: 20-26\, 30-32\, 34	\nMap l
+ ink: [Google Maps](https://www.google.com/maps/search/?api=1&query=53.4673
+ 35\,-2.234203&query_place_id=ChIJeziKgJKxe0gR8qUIiSmWKJo)	\nDirections: Ki
+ lburn_Tootill 1 + 0 is located on the lower first floor level of the Kilbu
+ rn Building.	\nStaff Member: Staff A\, Staff B\, Staff C\, Staff D\, Staff
+  E	\n\n
+DTEND:20270201T160000Z
+DTSTAMP:20261210T184610Z
+DTSTART:20270201T140000Z
+LAST-MODIFIED:20261112T173726
+LOCATION:Kilburn_Tootill (0 + 1)
+SEQUENCE:0
+SUMMARY:COMP22712/LABORATORY1/02 <20-26\, 30-32\, 34>
+UID:8eeaf940-90f1-433a-9014-2fecdd0c9d5c:639370872000000000
+END:VEVENT
+BEGIN:VEVENT
+DESCRIPTION:Event type: ACADEMIC ADVISEMENT\nDescription: COMP-1st Yr Tutor
+ ial\nLocation: Kilburn_2.7\nDate: Tuesday\, 03 February 2026\nPOS Descript
+ ion: [programmes]	\nUnit Code: COMP1TUT	\nWeeks: 20-27\, 31\, 33	\nMap lin
+ k: [Google Maps](https://www.google.com/maps/search/?api=1&query=53.467335
+ \,-2.234203&query_place_id=ChIJeziKgJKxe0gR8qUIiSmWKJo)	\nDirections: Kilb
+ urn_2.7 is located on the second floor of the Kilburn Building	\nStaff Mem
+ ber: Staff A	\n\n
+DTEND:20260203T110000Z
+DTSTAMP:20261210T184610Z
+DTSTART:20260203T100000Z
+LAST-MODIFIED:20260613T082035
+LOCATION:Kilburn_2.7
+SEQUENCE:0
+SUMMARY:COMP1TUT/TUTORIAL1/SEM2/Z03
+UID:0555bcd3-6936-4e16-a47b-bc7423ac2a27:639057096000000000
+END:VEVENT
+BEGIN:VEVENT
+DESCRIPTION:Event type: WORKSHOP\nDescription: PASS Year 1 (Computer Scienc
+ e)\nLocation: Nancy Rothwell_2A.012 M&T\nDate: Wednesday\, 08 October 2025
+ \nPOS Description: [programmes]	\nUnit Code: COMP1PASS	\nWeeks: 3-6\, 8-13
+ 	\nMap link: [Google Maps](https://www.google.com/maps/search/?api=1&query
+ =53.469297\,-2.233941&query_place_id=ChIJj-Uum86xe0gRFVZHgAzbMmk)	\nDirect
+ ions: 2A.012 is located on the second floor of the Nancy Rothwell Building
+ .	\nStaff Member: Staff A	\n\n
+DTEND:20251008T130000Z
+DTSTAMP:20261210T184610Z
+DTSTART:20251008T120000Z
+LAST-MODIFIED:20260613T094309
+LOCATION:Nancy Rothwell_2A.012 M&T
+SEQUENCE:0
+SUMMARY:COMP1PASS/PEER ASSISTED STUDY SESSIONS/SEM1/04
+UID:ce2ff6e4-3406-4da8-85a0-e98f71928f4c:638955216000000000
+END:VEVENT
+BEGIN:VEVENT
+DESCRIPTION:Event type: DROP-IN\nDescription: Introduction to Programming 1
+ \nLocation: Kilburn_2.25 (A+B)\nDate: Wednesday\, 08 October 2025\nPOS Des
+ cription: [programmes]	\nUnit Code: COMP16321	\nWeeks: 3-6\, 8-10	\nMap li
+ nk: [Google Maps](https://www.google.com/maps/search/?api=1&query=53.46733
+ 5\,-2.234203&query_place_id=ChIJeziKgJKxe0gR8qUIiSmWKJo)	\nDirections: Kil
+ burn_2.25 (A+B) is located on the second floor of the Kilburn Building.	\n
+ Staff Member: Staff A\, Staff B	\n\n
+DTEND:20251008T100000Z
+DTSTAMP:20261210T184610Z
+DTSTART:20251008T090000Z
+LAST-MODIFIED:20260916T191906
+LOCATION:Kilburn_2.25 (A+B)
+SEQUENCE:0
+SUMMARY:COMP16321/DROP-IN_1/02
+UID:03d6f286-9822-4b57-a760-31f14522fef6:638955108000000000
+END:VEVENT
+BEGIN:VEVENT
+DESCRIPTION:Event type: DROP-IN\nDescription: Introduction to Programming 2
+ \nLocation: Kilburn_1.8+1.10\nDate: Wednesday\, 13 May 2026\nPOS Descripti
+ on: [programmes]	\nUnit Code: COMP16412	\nWeeks: 34	\nMap link: [Google Ma
+ ps](https://www.google.com/maps/search/?api=1&query=53.467335\,-2.234203&q
+ uery_place_id=ChIJeziKgJKxe0gR8qUIiSmWKJo)	\nDirections: Kilburn_1.8+1.10 
+ is located on the first floor of the Kilburn Building.	\nStaff Member: Sta
+ ff A\, Staff B\, Staff C	\n\n
+DTEND:20260513T120000Z
+DTSTAMP:20261210T184610Z
+DTSTART:20260513T100000Z
+LAST-MODIFIED:20260913T011812
+LOCATION:Kilburn_1.8+1.10
+SEQUENCE:0
+SUMMARY:COMP16412/DROP-IN1_W34/
+UID:ed42db15-5d20-4c06-93b4-09130e1df94b:639142632000000000
+END:VEVENT
+BEGIN:VEVENT
+DESCRIPTION:Event type: DROP-IN\nDescription: Algorithms and Data Structure
+ s\nLocation: Kilburn_Collab 1+2\nDate: Monday\, 01 March 2027\nPOS Descrip
+ tion: [programmes]	\nUnit Code: COMP26120	\nWeeks: 24-26\, 30-31	\nMap lin
+ k: [Google Maps](https://www.google.com/maps/search/?api=1&query=53.467335
+ \,-2.234203&query_place_id=ChIJeziKgJKxe0gR8qUIiSmWKJo)	\nDirections: Kilb
+ urn_Collab (1+2) is located on the first floor (lower level) of the Kilbur
+ n Building.	\nStaff Member: Staff A	\n\n
+DTEND:20270301T180000Z
+DTSTAMP:20261210T184610Z
+DTSTART:20270301T160000Z
+LAST-MODIFIED:20261112T173730
+LOCATION:Kilburn_Collab 1+2
+SEQUENCE:0
+SUMMARY:COMP26120/DROP-IN/SEM2/1C/
+UID:55a06196-f44a-414b-ba32-66e989ebfb4f:639395136000000000
+END:VEVENT
+BEGIN:VEVENT
+DESCRIPTION:Event type: LABORATORY\nDescription: Data Science\nLocation: Ki
+ lburn_1.8+1.10\nDate: Friday\, 13 February 2026\nPOS Description: [program
+ mes]	\nUnit Code: COMP13212	\nWeeks: 21\, 23\, 25\, 27\, 32\, 34	\nMap lin
+ k: [Google Maps](https://www.google.com/maps/search/?api=1&query=53.467335
+ \,-2.234203&query_place_id=ChIJeziKgJKxe0gR8qUIiSmWKJo)	\nDirections: Kilb
+ urn_1.8+1.10 is located on the first floor of the Kilburn Building.	\nStaf
+ f Member: Staff A\, Staff B\, Staff C\, Staff D	\n\n
+DTEND:20260213T140000Z
+DTSTAMP:20261210T184610Z
+DTSTART:20260213T120000Z
+LAST-MODIFIED:20260613T095124
+LOCATION:Kilburn_1.8+1.10
+SEQUENCE:0
+SUMMARY:COMP13212/LABORATORY1/DROP-IN/01
+UID:32d0d9b6-dc69-4aee-8d1a-3972e2f1fd1b:639065808000000000
+END:VEVENT
+BEGIN:VEVENT
+DESCRIPTION:Event type: LABORATORY\nDescription: Programming Languages & Pa
+ radigms\nLocation: Kilburn_2.25 (A+B)\nDate: Friday\, 27 November 2026\nPO
+ S Description: [programmes]	\nUnit Code: COMP26020	\nWeeks: 10	\nMap link:
+  [Google Maps](https://www.google.com/maps/search/?api=1&query=53.467335\,
+ -2.234203&query_place_id=ChIJeziKgJKxe0gR8qUIiSmWKJo)	\nDirections: Kilbur
+ n_2.25 (A+B) is located on the second floor of the Kilburn Building.	\nSta
+ ff Member: Staff A	\n\n
+DTEND:20261127T150000Z
+DTSTAMP:20261210T184610Z
+DTSTART:20261127T130000Z
+LAST-MODIFIED:20261124T095428
+LOCATION:Kilburn_2.25 (A+B)
+SEQUENCE:0
+SUMMARY:COMP26020/LABORATORY2_WK10/DROP-IN/SEM1/
+UID:9009075d-716f-46be-9a44-2bd9df65945b:639313812000000000
+END:VEVENT
+BEGIN:VEVENT
+DESCRIPTION:Event type: Examination\nLocation: Kilburn_1.8/1.10\nDate: Mond
+ ay\, 26 January 2026\nSeat: [SEAT]	\n\n
+DTEND:20260126T160000Z
+DTSTAMP:20261210T184610Z
+DTSTART:20260126T140000Z
+LAST-MODIFIED:20251223T014451
+LOCATION:Kilburn_1.8/1.10
+SEQUENCE:0
+SUMMARY:COMP15111T-11
+UID:2c1045d6-c856-4b9f-8eb8-380359046346:639050328000000000
+END:VEVENT
+BEGIN:VEVENT
+DESCRIPTION:Event type: Examination\nLocation: Nancy Rothwell CL 4 & 5\nDat
+ e: Friday\, 05 June 2026\nSeat: [SEAT]	\n\n
+DTEND:20260605T150000Z
+DTSTAMP:20261210T184610Z
+DTSTART:20260605T130000Z
+LAST-MODIFIED:20260423T213902
+LOCATION:Nancy Rothwell CL 4 & 5
+SEQUENCE:0
+SUMMARY:COMP16412X
+UID:6ca4538b-3d36-40d2-9eb6-6c03c9108295:639162612000000000
+END:VEVENT
+BEGIN:VEVENT
+DESCRIPTION:Event type: Examination\nLocation: Sugden Sports Centre\nDate: 
+ Friday\, 22 May 2026\nSeat: [SEAT]	\n\n
+DTEND:20260522T100000Z
+DTSTAMP:20261210T184610Z
+DTSTART:20260522T084500Z
+LAST-MODIFIED:20260424T025042
+LOCATION:Sugden Sports Centre
+SEQUENCE:0
+SUMMARY:COMP16412T-10
+UID:4738ac43-91cd-477b-a65d-a4695f3832f6:639150363000000000
+END:VEVENT
+BEGIN:VEVENT
+DESCRIPTION:Event type: Booking_Accepted\nLocation: Nancy Rothwell_3A.082 M
+ &T\nReference: [REF]\nDate: Thursday\, 10 December 2026\nStatus: Accepted\
+ n\n
+DTEND:20261210T180000Z
+DTSTAMP:20261210T184610Z
+DTSTART:20261210T160000Z
+LAST-MODIFIED:20261210T184610
+LOCATION:Nancy Rothwell_3A.082 M&T
+SEQUENCE:0
+SUMMARY:Study
+UID:ab6bca15-1c13-4661-97c5-7697dc9b190f:639325152000000000
+END:VEVENT
+BEGIN:VEVENT
+DESCRIPTION:Event type: LECTURE\nDescription: Computer Science -  Welcome W
+ eek Activities Yr 1(UG)\nLocation: Roscoe_TH A\nDate: Monday\, 22 Septembe
+ r 2025\nPOS Description: [programmes]	\nUnit Code: COMP1INTRO	\nWeeks: 1	\
+ nMap link: [Google Maps](https://www.google.com/maps/search/?api=1&query=5
+ 3.466838\,-2.231565&query_place_id=ChIJT5yA942xe0gRrsBceOALTGQ)	\nDirectio
+ ns: Roscoe Theatre A is located on the ground floor of the Roscoe Building
+ .	\nStaff Member: Staff A	\n\n
+DTEND:20250922T160000Z
+DTSTAMP:20261210T184610Z
+DTSTART:20250922T140000Z
+LAST-MODIFIED:20260613T120855
+LOCATION:Roscoe_TH A
+SEQUENCE:0
+SUMMARY:COMP1INTRO/LECTURE1/Welcome to Department/
+UID:4d8b3e56-7350-49e8-8945-b88d3517774a:638941464000000000
+END:VEVENT
+BEGIN:VEVENT
+DESCRIPTION:Event type: DROP-IN\nDescription: Computer Science -  Welcome W
+ eek Activities Yr 1(UG)\nDate: Friday\, 26 September 2025\nPOS Description
+ : [programmes]	\nUnit Code: COMP1INTRO	\nWeeks: 1	\nNotes: Location: Nancy
+  Rothwell Event Space. Drop by the Community Fair to meet your Faculty of 
+ Science and Engineering Societies and key support services.	\n\n
+DTEND:20250926T150000Z
+DTSTAMP:20261210T184610Z
+DTSTART:20250926T120000Z
+LAST-MODIFIED:20260613T071333
+SEQUENCE:0
+SUMMARY:COMP1INTRO/DROP-IN/Community Fair/
+UID:243da2e0-f8b8-432e-b4a0-6c75bf387385:638944848000000000
+END:VEVENT
+BEGIN:VEVENT
+DESCRIPTION:Event type: ONLINE LECTURE\nDescription: Software Engineering 2
+ \nDate: Tuesday\, 02 February 2027\nPOS Description: [programmes]	\nUnit C
+ ode: COMP23412	\nWeeks: 20-26\, 30-31	\nStaff Member: Staff A\, Staff B\, 
+ Staff C\, Staff D	\n\n
+DTEND:20270202T100000Z
+DTSTAMP:20261210T184610Z
+DTSTART:20270202T090000Z
+LAST-MODIFIED:20261201T033327
+SEQUENCE:0
+SUMMARY:COMP23412/ONLINE LECTURE/
+UID:0c112b0d-924c-48a0-83e2-12b48c72f66d:639371556000000000
+END:VEVENT
+BEGIN:VEVENT
+DESCRIPTION:Event type: LECTURE\nDescription: Managing My Future ¿ Y2 Comp
+ uter Science\nLocation: Nancy Rothwell_2A.013 M&T\, Nancy Rothwell_2A.012 
+ M&T\nDate: Tuesday\, 06 October 2026\nPOS Description: [programmes]	\nUnit
+  Code: COMP2ASP	\nWeeks: 3	\nMap link: [Google Maps](https://www.google.co
+ m/maps/search/?api=1&query=53.469297\,-2.233941&query_place_id=ChIJj-Uum86
+ xe0gRFVZHgAzbMmk)\, [Google Maps](https://www.google.com/maps/search/?api=
+ 1&query=53.469297\,-2.233941&query_place_id=ChIJj-Uum86xe0gRFVZHgAzbMmk)	\
+ nDirections: 2A.012 is located on the second floor of the Nancy Rothwell B
+ uilding.\, 2A.013 is located on the second floor of the Nancy Rothwell Bui
+ lding.	\nStaff Member: Staff A	\n\n
+DTEND:20261006T170000Z
+DTSTAMP:20261210T184610Z
+DTSTART:20261006T150000Z
+LAST-MODIFIED:20261112T201735
+LOCATION:Nancy Rothwell_2A.013 M&T\, Nancy Rothwell_2A.012 M&T
+SEQUENCE:0
+SUMMARY:COMP2ASP/LECTURE/02
+UID:3e0219ac-08ae-46a9-b72c-621ed11a705f:639268956000000000
+END:VEVENT
+BEGIN:VEVENT
+DESCRIPTION:Event type: WORKSHOP\nDescription: Introduction to Programming 
+ 1\nLocation: Kilburn_IT407\nDate: Thursday\, 09 October 2025\nPOS Descript
+ ion: [programmes]	\nUnit Code: COMP16321	\nWeeks: 3-6\, 8-10	\nMap link: [
+ Google Maps](https://www.google.com/maps/search/?api=1&query=53.467896\,-2
+ .233206&query_place_id=ChIJnXsSb5Kxe0gRg9o-LyoiMcY)	\nDirections: Kilburn_
+ IT407 is located on Level 4 of the IT Building (Access to the IT building 
+ is via the bridge from the 1st floor of Kilburn building)	\nStaff Member: 
+ Staff A\, Staff B\, Staff C	\n\n
+DTEND:20251009T100000Z
+DTSTAMP:20261210T184610Z
+DTSTART:20251009T090000Z
+LAST-MODIFIED:20260613T080419
+LOCATION:Kilburn_IT407
+SEQUENCE:0
+SUMMARY:COMP16321/WORKSHOP1/05
+UID:925276e0-5200-4b4b-afe0-7bc2ba806928:638955972000000000
+END:VEVENT
+BEGIN:VEVENT
+DESCRIPTION:Event type: LABORATORY\nDescription: Programming Languages & Pa
+ radigms\nLocation: Kilburn_LF31\nDate: Friday\, 11 December 2026\nPOS Desc
+ ription: [programmes]	\nUnit Code: COMP26020	\nWeeks: 12	\nMap link: [Goog
+ le Maps](https://www.google.com/maps/search/?api=1&query=53.467335\,-2.234
+ 203&query_place_id=ChIJeziKgJKxe0gR8qUIiSmWKJo)	\nDirections: Kilburn_LF31
+  is located on the lower first floor level of the Kilburn Building.	\nStaf
+ f Member: Staff A	\n\n
+DTEND:20261211T180000Z
+DTSTAMP:20261210T184610Z
+DTSTART:20261211T160000Z
+LAST-MODIFIED:20261112T173735
+LOCATION:Kilburn_LF31
+SEQUENCE:0
+SUMMARY:COMP26020/LABORATORY3/DROP-IN/SEM1/
+UID:bd9a48df-9921-4c8b-85b2-829807e9e2a4:639326016000000000
+END:VEVENT
+BEGIN:VEVENT
+DESCRIPTION:Event type: DROP-IN\nDescription: Operating Systems\nLocation: 
+ Kilburn_Collab (1+2)\nDate: Thursday\, 26 February 2026\nPOS Description: 
+ [programmes]	\nUnit Code: COMP15212	\nWeeks: 23\, 25\, 27\, 32	\nMap link:
+  [Google Maps](https://www.google.com/maps/search/?api=1&query=53.467335\,
+ -2.234203&query_place_id=ChIJeziKgJKxe0gR8qUIiSmWKJo)	\nDirections: Kilbur
+ n_Collab (1+2) is located on the first floor (lower level) of the Kilburn 
+ Building.	\nStaff Member: Staff A\, Staff B	\n\n
+DTEND:20260226T160000Z
+DTSTAMP:20261210T184610Z
+DTSTART:20260226T150000Z
+LAST-MODIFIED:20261020T235941
+LOCATION:Kilburn_Collab (1+2)
+SEQUENCE:0
+SUMMARY:COMP15212/DROP-IN1/02
+UID:c5059380-6f99-4085-874f-b66340f80155:639077148000000000
+END:VEVENT
+BEGIN:VEVENT
+DESCRIPTION:Event type: LECTURE\nDescription: Computer Science -  Welcome W
+ eek Activities Yr 1(UG)\nLocation: Nancy Rothwell_Lecture ThB (2A.041)\nDa
+ te: Wednesday\, 24 September 2025\nPOS Description: [programmes]	\nUnit Co
+ de: COMP1INTRO	\nWeeks: 1	\nMap link: [Google Maps](https://www.google.com
+ /maps/search/?api=1&query=53.469297\,-2.233941&query_place_id=ChIJj-Uum86x
+ e0gRFVZHgAzbMmk)	\nDirections: Lecture Theatre B is located on the first f
+ loor of the Nancy Rothwell Building.	\nStaff Member: Staff A	\n\n
+DTEND:20250924T160000Z
+DTSTAMP:20261210T184610Z
+DTSTART:20250924T140000Z
+LAST-MODIFIED:20261020T235819
+LOCATION:Nancy Rothwell_Lecture ThB (2A.041)
+SEQUENCE:0
+SUMMARY:COMP1INTRO/LECTURE3/PASS Briefing Session/
+UID:3e1091e5-2bdc-4157-82cd-5852f097beb1:638943192000000000
+END:VEVENT
+BEGIN:VEVENT
+DESCRIPTION:Event type: LECTURE\nDescription: Fundamentals of Computation\n
+ Location: Simon_TH E\nDate: Friday\, 08 May 2026\nPOS Description: [progra
+ mmes]	\nUnit Code: COMP11212	\nWeeks: 33	\nMap link: [Google Maps](https:/
+ /www.google.com/maps/search/?api=1&query=53.4657\,-2.231734&query_place_id
+ =ChIJG8UN7I2xe0gR-MvtC8UUPeU)	\nDirections: Simon Theatre E is located in 
+ the basement of the Simon building.	\nStaff Member: Staff A\, Staff B	\n\n
+DTEND:20260508T090000Z
+DTSTAMP:20261210T184610Z
+DTSTART:20260508T080000Z
+LAST-MODIFIED:20260613T071322
+LOCATION:Simon_TH E
+SEQUENCE:0
+SUMMARY:COMP11212/LECTURE3/
+UID:3a479e21-b452-491f-b71a-a57410e7c29a:639138240000000000
+END:VEVENT
+BEGIN:VEVENT
+DESCRIPTION:Event type: LECTURE\nDescription: Database Systems\nLocation: U
+ ni Place_TH A\nDate: Monday\, 28 September 2026\nPOS Description: [program
+ mes]	\nUnit Code: COMP23111	\nWeeks: 2\, 12	\nMap link: [Google Maps](http
+ s://www.google.com/maps/search/?api=1&query=53.466757\,-2.233696&query_pla
+ ce_id=ChIJkWlTho2xe0gRDsjpV3HnzFw)	\nDirections: Uni Place_TH A is located
+  on the third floor of University Place.	\nStaff Member: Staff A\, Staff B
+ 	\n\n
+DTEND:20260928T150000Z
+DTSTAMP:20261210T184610Z
+DTSTART:20260928T140000Z
+LAST-MODIFIED:20261112T173749
+LOCATION:Uni Place_TH A
+SEQUENCE:0
+SUMMARY:COMP23111/LECTURE/
+UID:69c52d85-9f1e-4aea-9aa5-6527365c14ec:639262008000000000
+END:VEVENT
+END:VCALENDAR
