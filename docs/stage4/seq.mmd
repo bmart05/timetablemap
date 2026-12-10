@@ -1,0 +1,30 @@
+sequenceDiagram
+  autonumber
+  actor Ben
+  participant List as eventList / nextCard
+  participant Store as state.ts
+  participant Main as main.ts render()
+  participant Map as CampusMap
+  participant FP as floorPlans.ts
+  participant Static as public/floorplans/*.geojson
+  Ben->>List: tap "COMP23311 Lecture 1"
+  List->>Store: selectEvent(uid)
+  Store->>Main: listener(state) view = "event"
+  Main->>Map: focusEvent(event)
+  Map->>Map: buildingLayer.setStyle(SELECTED for building)
+  Map->>Map: flyToBounds(building shape)
+  Map->>FP: loadFloorPlan("kilburn", 2)
+  FP->>Static: fetch kilburn/2.geojson (only now, then cached)
+  alt plan exists
+    Static-->>FP: FeatureCollection
+    FP-->>Map: plan
+    Map->>Map: draw floor + highlight room(s) with ref = roomId
+  else no plan traced yet
+    FP-->>Map: undefined
+    Map->>Map: keep building highlighted (fallback)
+  end
+  Main->>Main: renderFloorBadge("Kilburn · 2nd floor · 2.19")
+  Ben->>Main: tap Back
+  Main->>Store: backToCampus()
+  Store->>Main: listener(state) view = "campus"
+  Main->>Map: showCampus() → clearFloor, fitBounds(campus)

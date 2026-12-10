@@ -1,0 +1,121 @@
+classDiagram
+  direction LR
+  class RawEvent {
+    <<interface>>
+    +uid: string
+    +summary: string
+    +location?: string
+    +description: Record~string,string~
+    +start: Date
+    +end: Date
+  }
+  class EnrichedEvent {
+    <<interface>>
+    +uid: string
+    +start: Date
+    +end: Date
+    +module?: code, name?
+    +sessionType: SessionType
+    +sessionLabel: string
+    +title?: string
+    +group?: string
+    +weeks?: string
+    +rooms: RoomRef[]
+    +warnings: string[]
+  }
+  class RoomRef {
+    <<interface>>
+    +raw: string
+    +roomId?: string
+    +building?: Building
+    +floor?: Floor
+    +displayName: string
+    +hasFloorPlan: boolean
+  }
+  class Building {
+    <<interface>>
+    +id: string
+    +name: string
+    +aliases: string[]
+    +lat: number
+    +lng: number
+    +osm?: type, id
+  }
+  class Floor {
+    <<interface>>
+    +level: number
+    +label: string
+  }
+  class parse_ts["ics/parse.ts"] {
+    +parseCalendar(icsText) RawEvent[]
+    +splitDescription(text) Record
+  }
+  class enrich_ts["enrich/enrich.ts"] {
+    -TYPE_LABELS: Record~SessionType,string~
+    -NO_ROOM_NEEDED: SessionType[]
+    +enrichEvents(raw[]) EnrichedEvent[]
+    +enrichEvent(raw) EnrichedEvent
+    +sessionLabel(type, facts) string
+    -applyDirectionsFloor(room, floor, warnings) RoomRef
+  }
+  class description_ts["enrich/description.ts"] {
+    -EVENT_TYPES: Record~string,SessionType~
+    +readDescription(fields) DescriptionFacts
+    +toSessionType(text) SessionType
+    +floorFromDirections(text) Floor
+    +cleanText(text) string
+  }
+  class summary_ts["enrich/summary.ts"] {
+    -EXAM: RegExp
+    -TYPE_SEGMENT: RegExp
+    -WEEKS_SUFFIX: RegExp
+    +parseSummary(summary) SummaryFacts
+    -readTypeSegment(segment, facts) void
+  }
+  class location_ts["enrich/location.ts"] {
+    +parseLocation(location) LocationResult
+    -toRoomRef(raw, warnings) RoomRef
+  }
+  class buildings_ts["data/buildings.ts"] {
+    +BUILDINGS: Building[]  (11)
+    +findBuildingById(id) Building
+    +findBuildingByAlias(alias) Building
+  }
+  class rooms_ts["data/rooms.ts"] {
+    +FLOORS  (7)
+    +ROOMS: Room[]  (28)
+    -roomsByAlias: Map~string,Room~
+    +findRoom(text) Room
+    +normaliseRoomText(text) string
+  }
+  class modules_ts["data/modules.ts"] {
+    +MODULE_NAMES: Record  (28)
+    +findModuleName(code) string
+  }
+  class time_ts["time.ts"] {
+    -ukTime: Intl.DateTimeFormat
+    -ukDate: Intl.DateTimeFormat
+    +formatUkTime(date) string
+    +formatUkDate(date) string
+    +ukDayKey(date) string  NEW
+  }
+  class schedule_ts["schedule.ts  NEW"] {
+    +eventsOnDay(events, dayKey) EnrichedEvent[]
+    +nextEvent(events, now) EnrichedEvent
+    +buildingsInUse(events) Set~string~
+  }
+  EnrichedEvent "1" *-- "0..2" RoomRef
+  RoomRef --> Building
+  RoomRef --> Floor
+  parse_ts ..> RawEvent : creates
+  enrich_ts ..> EnrichedEvent : creates
+  enrich_ts --> description_ts
+  enrich_ts --> summary_ts
+  enrich_ts --> location_ts
+  enrich_ts --> modules_ts
+  summary_ts --> description_ts
+  description_ts --> rooms_ts
+  location_ts --> rooms_ts
+  location_ts --> buildings_ts
+  schedule_ts --> time_ts
+  schedule_ts ..> EnrichedEvent : reads
