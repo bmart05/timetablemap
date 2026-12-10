@@ -63,6 +63,9 @@ export class CampusMap {
       attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
       className: 'base-tiles',
     }).addTo(this.map);
+    // Drop Leaflet's own "Leaflet" link; the OSM credit above stays visible,
+    // as the OSM tile usage policy requires.
+    this.map.attributionControl.setPrefix(false);
 
     this.buildingLayer = L.geoJSON(undefined, {
       style: () => styleForBuilding(null, this.activeIds),

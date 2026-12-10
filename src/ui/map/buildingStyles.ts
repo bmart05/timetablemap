@@ -27,7 +27,7 @@ export const ACTIVE: ShapeStyle = {
   weight: 1,
   opacity: 1,
   fillColor: UOM_PURPLE,
-  fillOpacity: 0.9,
+  fillOpacity: 1, // fully solid, so OSM's own labels underneath do not show through
 };
 
 export const INACTIVE: ShapeStyle = {
@@ -35,7 +35,7 @@ export const INACTIVE: ShapeStyle = {
   weight: 1,
   opacity: 1,
   fillColor: '#9aa0a6',
-  fillOpacity: 0.85,
+  fillOpacity: 1,
 };
 
 export const SELECTED: ShapeStyle = {
@@ -43,7 +43,7 @@ export const SELECTED: ShapeStyle = {
   weight: 3,
   opacity: 1,
   fillColor: '#8e2ad6',
-  fillOpacity: 0.95,
+  fillOpacity: 1,
 };
 
 /** The outline of one floor, drawn on top of the selected building. */
